@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c2b1a">
+<meta name="description" content="Aplikasi pembukuan dan booking lapangan futsal YONA FUTSAL untuk Android dan web iOS.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YONA FUTSAL">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<title>YONA FUTSAL — Pembukuan & Booking Lapangan</title>
+<style>
+*{box-sizing:border-box} :root{--green:#0ea85a;--green2:#087a3e;--dark:#0c2b1a;--lime:#c6f24e;--bg:#f2f7f3;--card:#fff;--muted:#6b7f71;--red:#e23b3b;--amber:#f59e0b;--blue:#2563eb;--line:#e3ede6;--radius:16px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#163020}
+button,input,select,textarea{font:inherit} button{cursor:pointer} a{color:var(--green2)}
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:262px;background:linear-gradient(180deg,#0c2b1a,#0a4423);color:#eafff1;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+.logo{display:flex;gap:12px;align-items:center;padding:8px 8px 16px;border-bottom:1px solid rgba(255,255,255,.15)}
+.logo-badge{width:52px;height:52px;border-radius:14px;background:var(--lime);display:grid;place-items:center;font-size:28px}
+.logo h1{font-size:20px;margin:0;letter-spacing:.5px}.logo p{margin:2px 0 0;font-size:12px;color:#bfe9cd}
+.nav{margin-top:16px;display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:#dff7e6;padding:11px 12px;border-radius:11px;font-size:14.5px}
+.nav button:hover{background:rgba(255,255,255,.09)} .nav button.active{background:var(--green);color:#fff;font-weight:700}
+.sidebar .foot{font-size:12px;color:#a9d8ba;line-height:1.5;margin-top:20px;padding:12px;background:rgba(255,255,255,.07);border-radius:12px}
+.main{flex:1;min-width:0;padding:20px 24px 50px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.topbar h2{margin:0;font-size:24px}.topbar .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* Buttons */
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:700;font-size:14px;display:inline-flex;gap:7px;align-items:center;justify-content:center;text-decoration:none}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green2)}
+.btn-dark{background:var(--dark);color:#fff}.btn-wa{background:#25d366;color:#08340f}
+.btn-line{background:#fff;border:1.5px solid var(--line);color:#163020}.btn-red{background:#fee2e2;color:#b91c1c}
+.btn-amber{background:#fef3c7;color:#92400e}.btn-sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* Cards & grid */
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(12,60,30,.05)}
+.stat .label{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.stat .value{font-size:26px;font-weight:900;margin:7px 0 3px}.stat .hint{font-size:13px;color:var(--muted)}
+.stat .ico{float:right;font-size:28px;background:#e9f9ef;width:50px;height:50px;border-radius:13px;display:grid;place-items:center}
+.card h3{margin:0 0 12px;font-size:16.5px}.card h3 .right{float:right;font-size:13px;font-weight:600}
+.page{display:none}.page.show{display:block;animation:fade .2s}@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#f7fbf8}
+tr:hover td{background:#fbfefc}.num{text-align:right!important;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800}
+.b-lunas{background:#d9f7e3;color:#067a3e}.b-dp{background:#fef3c7;color:#92400e}.b-belum{background:#fee2e2;color:#b91c1c}.b-batal{background:#e5e7eb;color:#4b5563}
+.b-kosong{background:#d9f7e3;color:#067a3e}.b-terisi{background:#fee2e2;color:#b91c1c}.b-info{background:#dbeafe;color:#1d4ed8}
+/* Forms */
+label.lbl{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#2c4a37}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid #d5e6da;border-radius:11px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(14,168,90,.14)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.toolbar .grow{flex:1;min-width:150px}
+.toolbar .fld{min-width:140px}.hint-sm{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;padding:8px 14px;border-radius:99px;font-weight:700;font-size:13px}
+.chip.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+/* Slots */
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:11px}
+.slot{border-radius:14px;padding:14px;border:2px solid;cursor:pointer;text-align:left;background:#fff;width:100%}
+.slot.kosong{border-color:#9ee6bd;background:#f0fdf4}.slot.terisi{border-color:#fca5a5;background:#fff5f5}
+.slot .jam{font-weight:900;font-size:16px}.slot .siapa{font-size:13px;margin-top:4px;line-height:1.4}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal .dow{font-size:12px;font-weight:800;color:var(--muted);text-align:center;padding:4px}
+.cal .day{min-height:88px;border:1.5px solid var(--line);border-radius:12px;padding:9px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.cal .day:hover{border-color:var(--green)} .cal .day.today{border-color:var(--green);box-shadow:0 0 0 2px rgba(14,168,90,.2)}
+.cal .day .dnum{font-weight:900}.cal .day .dinfo{font-size:11.5px;margin-top:5px;line-height:1.45;color:#3c5a47}
+.cal .day.full-kosong{background:#f0fdf4}.cal .day.penuh{background:#fff5f5}.cal .day.out{opacity:.35}
+/* Kasir */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
+.menu-item{border:1.5px solid var(--line);border-radius:14px;padding:13px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.menu-item:hover{border-color:var(--green);transform:translateY(-1px)}
+.menu-item .nm{font-weight:800;line-height:1.3}.menu-item .pr{color:var(--green2);font-weight:900;margin-top:5px}.menu-item .ct{font-size:11.5px;color:var(--muted)}
+.cart-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.qty-btn{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:900}
+.kasir-wrap{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:start}
+/* Modal */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(6,30,15,.55);z-index:50;padding:16px;overflow:auto}
+.modal-wrap.show{display:grid;place-items:start center}
+.modal{background:#fff;border-radius:18px;max-width:680px;width:100%;padding:22px;margin:24px 0;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 4px;font-size:19px}.modal .m-sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.calc-box{background:#eefbf2;border:1.5px dashed #8fd9ae;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:13px 20px;border-radius:12px;font-weight:700;z-index:99;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* Gelembung WhatsApp developer (nomor tidak ditampilkan) */
+.wa-bubble{position:fixed;right:18px;bottom:18px;z-index:95;display:flex;align-items:center;gap:10px;background:#25d366;color:#073d1a;text-decoration:none;border-radius:99px;padding:10px 16px 10px 11px;box-shadow:0 10px 28px rgba(7,80,35,.38);border:2px solid rgba(255,255,255,.85)}
+.wa-bubble:hover{transform:translateY(-2px)}
+.wa-bubble svg{width:34px;height:34px;fill:#fff;flex-shrink:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.wa-bubble .wa-txt{line-height:1.15}.wa-bubble .wa-txt b{display:block;font-size:13.5px}.wa-bubble .wa-txt small{display:block;font-size:11.5px;font-weight:700;opacity:.85}
+.dev-card{background:linear-gradient(135deg,#0c2b1a,#0a5a30);color:#eafff1;border:none}
+.dev-card h3{color:#fff}.dev-logo{width:54px;height:54px;border-radius:15px;background:var(--lime);color:#0c2b1a;display:grid;place-items:center;font-size:26px;font-weight:900;flex-shrink:0}
+@media(max-width:640px){.wa-bubble{right:12px;bottom:12px;padding:11px;border-radius:50%}.wa-bubble .wa-txt{display:none}.wa-bubble svg{width:36px;height:36px}}
+@media print{.wa-bubble{display:none!important}}
+.bar-chart{display:flex;gap:8px;align-items:flex-end;height:150px;padding-top:8px}
+.bar-chart .col{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.bar-chart .bar{background:linear-gradient(180deg,#27c976,#0a7a3e);border-radius:8px 8px 3px 3px;margin:0 auto 6px;min-height:3px;width:78%}
+.bar-chart .bv{font-size:10.5px;font-weight:700;color:#2c4a37;min-height:14px}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.kv b{font-variant-numeric:tabular-nums}
+.kv.total{font-size:16px;border-top:2px solid var(--dark);border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:14px;line-height:1.6}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:10px 16px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:800}
+.tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.table-wrap{overflow-x:auto} .nowrap{white-space:nowrap}
+#printArea{display:none}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.kasir-wrap{grid-template-columns:1fr}}
+@media(max-width:820px){.app{flex-direction:column}.sidebar{width:100%;height:auto;position:static}.nav{flex-direction:row;overflow-x:auto;padding-bottom:6px}.nav button{white-space:nowrap;width:auto}.sidebar .foot{display:none}.main{padding:16px 14px 40px}.form-grid{grid-template-columns:1fr}.cal .day{min-height:70px;padding:6px}.cal .day .dinfo{font-size:10px}}
+@media print{body{background:#fff}.sidebar,.topbar .top-actions,.no-print{display:none!important}.main{padding:0}.page{display:none!important}#printArea{display:block!important;font-size:13px}#printArea table{font-size:12px}#printArea h1{font-size:20px;margin:0}#printArea .p-head{border-bottom:3px solid #0c2b1a;padding-bottom:10px;margin-bottom:14px;text-align:center}}
+/* PWA / iOS */
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior:contain}
+.app{min-height:100dvh;align-items:flex-start}
+@media (max-width:860px){.app{display:block}.sidebar{position:static;height:auto;width:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-badge">⚽</div><div><h1 id="sideName">YONA FUTSAL</h1><p>Pembukuan & Booking Lapangan</p></div></div>
+    <nav class="nav" id="mainNav">
+      <button data-page="dashboard" class="active">🏠 Dashboard</button>
+      <button data-page="jadwal">🗓️ Jadwal & Jam Kosong</button>
+      <button data-page="booking">📋 Booking Lapangan</button>
+      <button data-page="kasir">🥤 Kasir Minuman & Snack</button>
+      <button data-page="menu">🍜 Menu & Harga</button>
+      <button data-page="pelanggan">👥 Data Pelanggan</button>
+      <button data-page="pengeluaran">💸 Pengeluaran</button>
+      <button data-page="laporan">📊 Laporan Kas</button>
+      <button data-page="pengaturan">⚙️ Pengaturan</button>
+    </nav>
+    <div class="foot">💡 <b>Tips:</b> Semua data tersimpan otomatis di HP/komputer ini. Lakukan <b>Backup</b> di Pengaturan secara rutin, lalu simpan file-nya.</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><h2 id="pageTitle">Dashboard</h2><div class="sub" id="todayLabel"></div></div>
+      <div class="top-actions no-print">
+        <button class="btn btn-green" onclick="openBooking()">＋ Booking Baru</button>
+        <button class="btn btn-wa" onclick="quickWAGambarHarian()">📷📲 WA Gambar Laporan Hari Ini</button>
+        <button class="btn btn-line" onclick="quickWAHarian()">📲 WA Teks</button>
+        <button class="btn btn-line" onclick="goPage('laporan')">🖨️ Print Laporan</button>
+      </div>
+    </div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="page-dashboard" class="page show">
+      <div class="grid g4" id="dashStats"></div>
+      <div style="height:14px"></div>
+      <div class="grid g2">
+        <div class="card"><h3>🗓️ Jadwal Hari Ini <span class="right"><a href="#" onclick="goPage('jadwal');return false">Lihat jam kosong →</a></span></h3><div id="dashToday"></div></div>
+        <div class="card"><h3>📈 Pendapatan 7 Hari Terakhir</h3><div id="dashChart"></div></div>
+      </div>
+      <div style="height:14px"></div>
+      <div class="grid g2">
+        <div class="card"><h3>🧾 Transaksi Kas Terakhir</h3><div id="dashKas"></div></div>
+        <div class="card"><h3>🏆 Pelanggan Paling Sering Main (Bulan Ini)</h3><div id="dashTop"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ JADWAL ============ -->
+    <section id="page-jadwal" class="page">
+      <div class="card">
+        <div class="tabs no-print">
+          <button id="tabSlot" class="active" onclick="jadwalView('slot')">Per Jam (Slot)</button>
+          <button id="tabKal" onclick="jadwalView('kalender')">Kalender Bulanan</button>
+        </div>
+        <div id="jadwalSlot">
+          <div class="toolbar no-print">
+            <div class="fld"><label class="lbl">Tanggal</label><input type="date" id="jadwalDate" onchange="renderJadwal()"></div>
+            <div class="fld"><label class="lbl">Lapangan</label><select id="jadwalField" onchange="renderJadwal()"></select></div>
+            <button class="btn btn-line" onclick="shiftJadwal(-1)">← Kemarin</button>
+            <button class="btn btn-line" onclick="setJadwalToday()">Hari Ini</button>
+            <button class="btn btn-line" onclick="shiftJadwal(1)">Besok →</button>
+          </div>
+          <div id="jadwalSummary" style="margin-bottom:12px"></div>
+          <div class="slot-grid" id="slotGrid"></div>
+          <p class="hint-sm">🟢 <b>Kosong</b> = belum ada penyewa, klik untuk buat booking. &nbsp; 🔴 <b>Terisi</b> = sudah disewa, klik untuk lihat/ubah.</p>
+        </div>
+        <div id="jadwalKal" style="display:none">
+          <div class="toolbar no-print">
+            <div class="fld"><label class="lbl">Bulan</label><input type="month" id="kalMonth" onchange="renderKalender()"></div>
+            <button class="btn btn-line" onclick="shiftKal(-1)">← Bulan Lalu</button>
+            <button class="btn btn-line" onclick="shiftKal(1)">Bulan Depan →</button>
+          </div>
+          <div class="cal" id="calGrid"></div>
+          <p class="hint-sm">Klik tanggal untuk melihat slot jam-nya. Hari bertuliskan <b>“FULL KOSONG”</b> artinya belum ada penyewa sama sekali di hari itu.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BOOKING ============ -->
+    <section id="page-booking" class="page">
+      <div class="card">
+        <h3>📋 Daftar Booking Lapangan</h3>
+        <div class="toolbar no-print">
+          <div class="grow"><label class="lbl">Cari nama / tim / No. WA</label><input id="bkSearch" placeholder="contoh: Garuda" oninput="renderBookings()"></div>
+          <div class="fld"><label class="lbl">Dari tanggal</label><input type="date" id="bkFrom" onchange="renderBookings()"></div>
+          <div class="fld"><label class="lbl">Sampai tanggal</label><input type="date" id="bkTo" onchange="renderBookings()"></div>
+          <div class="fld"><label class="lbl">Status bayar</label><select id="bkStatus" onchange="renderBookings()"><option value="">Semua</option><option>Lunas</option><option>DP</option><option>Belum Bayar</option><option>Batal</option></select></div>
+          <button class="btn btn-green" onclick="openBooking()">＋ Booking Baru</button>
+        </div>
+        <div id="bkSummary" style="margin-bottom:10px"></div>
+        <div class="table-wrap"><table><thead><tr><th>Tgl Sewa</th><th>Jam</th><th>Penyewa</th><th>Lapangan</th><th class="num">Harga/Jam</th><th class="num">Total</th><th class="num">Dibayar</th><th>Status</th><th class="no-print">Aksi</th></tr></thead><tbody id="bkBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ KASIR ============ -->
+    <section id="page-kasir" class="page">
+      <div class="kasir-wrap">
+        <div class="card">
+          <h3>🥤 Pilih Menu Minuman & Snack</h3>
+          <div class="toolbar no-print" style="margin-bottom:10px">
+            <div class="grow"><input id="kasirSearch" placeholder="🔍 Cari menu…" oninput="renderKasirMenus()"></div>
+          </div>
+          <div class="chips" id="kasirCats" style="margin-bottom:12px"></div>
+          <div class="menu-grid" id="kasirMenus"></div>
+        </div>
+        <div class="card">
+          <h3>🛒 Keranjang</h3>
+          <label class="lbl">Nama pembeli / tim (boleh kosong = Umum)</label>
+          <input id="cartCustomer" placeholder="contoh: Tim Garuda">
+          <div style="height:10px"></div>
+          <label class="lbl">Tanggal & jam transaksi</label>
+          <input type="datetime-local" id="cartDate">
+          <div id="cartItems" style="margin-top:8px"></div>
+          <div class="kv total"><span>TOTAL BAYAR</span><b id="cartTotal">Rp 0</b></div>
+          <div style="height:10px"></div>
+          <label class="lbl">Pembayaran</label>
+          <select id="cartPay"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select>
+          <div style="height:12px"></div>
+          <button class="btn btn-green" style="width:100%" onclick="simpanPenjualan()">💾 Simpan Penjualan</button>
+          <div style="height:8px"></div>
+          <button class="btn btn-line" style="width:100%" onclick="clearCart()">Kosongkan Keranjang</button>
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <div class="card"><h3>🧾 Penjualan Terakhir</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pembeli</th><th>Item</th><th class="num">Total</th><th>Bayar</th><th class="no-print">Aksi</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
+    </section>
+
+    <!-- ============ MENU ============ -->
+    <section id="page-menu" class="page">
+      <div class="card">
+        <h3>🍜 Daftar Menu Minuman, Snack & Makanan</h3>
+        <div class="toolbar no-print">
+          <div class="grow"><label class="lbl">Cari menu</label><input id="menuSearch" placeholder="🔍 Cari…" oninput="renderMenus()"></div>
+          <button class="btn btn-line" onclick="printDaftarMenu()">🖨️ Print Daftar Harga</button>
+          <button class="btn btn-green" onclick="openMenu()">＋ Tambah Menu</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Nama Menu</th><th>Kategori</th><th class="num">Harga</th><th class="num">Stok</th><th class="no-print">Aksi</th></tr></thead><tbody id="menuBody"></tbody></table></div>
+        <p class="hint-sm">Harga bisa diubah kapan saja lewat tombol <b>Ubah</b>. Stok boleh dikosongkan jika tidak ingin menghitung stok — stok otomatis berkurang saat ada penjualan di Kasir.</p>
+      </div>
+    </section>
+
+    <!-- ============ PELANGGAN ============ -->
+    <section id="page-pelanggan" class="page">
+      <div class="card">
+        <h3>👥 Laporan Per Pelanggan / Tim</h3>
+        <div class="toolbar no-print">
+          <div class="grow"><label class="lbl">Cari pelanggan</label><input id="custSearch" placeholder="🔍 Nama pelanggan / tim…" oninput="renderPelanggan()"></div>
+          <div class="fld"><label class="lbl">Periode</label><select id="custPeriod" onchange="renderPelanggan()"><option value="all">Semua waktu</option><option value="month" selected>Bulan ini</option><option value="year">Tahun ini</option></select></div>
+          <button class="btn btn-line" onclick="printPelanggan()">🖨️ Print</button>
+          <button class="btn btn-wa" onclick="waGambarPelanggan()">📷📲 WA Gambar Nota POS</button>
+          <button class="btn btn-line" onclick="waPelanggan()">📲 WA Teks</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Pelanggan / Tim</th><th>No. WA</th><th class="num">Jml Main</th><th class="num">Total Jam</th><th class="num">Total Sewa</th><th class="num">Total Jajan</th><th class="num">TOTAL</th><th>Terakhir Main</th><th class="no-print">Aksi</th></tr></thead><tbody id="custBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ PENGELUARAN ============ -->
+    <section id="page-pengeluaran" class="page">
+      <div class="card">
+        <h3>💸 Pengeluaran Operasional</h3>
+        <form id="expForm" class="form-grid no-print" onsubmit="simpanPengeluaran(event)">
+          <input type="hidden" id="expId">
+          <div><label class="lbl">Tanggal</label><input type="date" id="expDate" required></div>
+          <div><label class="lbl">Kategori</label><select id="expCat"><option>Listrik & Air</option><option>Beli Stok Minuman/Snack</option><option>Perawatan Lapangan</option><option>Bola & Perlengkapan</option><option>Gaji / Uang Jaga</option><option>Lain-lain</option></select></div>
+          <div><label class="lbl">Keterangan</label><input id="expDesc" placeholder="contoh: Beli Aqua 2 dus" required></div>
+          <div><label class="lbl">Jumlah (Rp)</label><input type="number" id="expAmount" min="0" placeholder="75000" required></div>
+          <div class="full"><button class="btn btn-green" type="submit">💾 Simpan Pengeluaran</button> <button class="btn btn-line" type="button" onclick="resetExpForm()">Batal / Baru</button></div>
+        </form>
+        <div style="height:12px"></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th class="num">Jumlah</th><th class="no-print">Aksi</th></tr></thead><tbody id="expBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ LAPORAN ============ -->
+    <section id="page-laporan" class="page">
+      <div class="card">
+        <h3>📊 Laporan Kas — Siap Print & Kirim WA ke Owner</h3>
+        <div class="tabs no-print" id="lapTabs">
+          <button data-lap="harian" class="active">📅 Harian</button>
+          <button data-lap="bulanan">🗓️ Bulanan</button>
+          <button data-lap="tahunan">📆 Tahunan</button>
+          <button data-lap="kas">📖 Buku Kas Gabungan</button>
+        </div>
+        <div class="toolbar no-print">
+          <div class="fld" id="lapDateWrap"><label class="lbl">Tanggal</label><input type="date" id="lapDate" onchange="renderLaporan()"></div>
+          <div class="fld" id="lapMonthWrap" style="display:none"><label class="lbl">Bulan</label><input type="month" id="lapMonth" onchange="renderLaporan()"></div>
+          <div class="fld" id="lapYearWrap" style="display:none"><label class="lbl">Tahun</label><input type="number" id="lapYear" min="2020" max="2100" onchange="renderLaporan()"></div>
+          <button class="btn btn-wa" onclick="waGambarCurrentReport()">📷📲 KIRIM WA GAMBAR (NOTA POS)</button>
+          <button class="btn btn-dark" onclick="printCurrentReport()">🖨️ PRINT LAPORAN</button>
+          <button class="btn btn-line" onclick="waCurrentReport()">📲 WA Teks</button>
+          <button class="btn btn-line" onclick="csvCurrentReport()">⬇️ Download Excel (CSV)</button>
+        </div>
+        <div id="lapResult"></div>
+      </div>
+    </section>
+
+    <!-- ============ PENGATURAN ============ -->
+    <section id="page-pengaturan" class="page">
+      <div class="grid g2">
+        <div class="card">
+          <h3>⚙️ Pengaturan Usaha & Harga Sewa</h3>
+          <form class="form-grid" onsubmit="simpanPengaturan(event)">
+            <div class="full"><label class="lbl">Nama Futsal</label><input id="setName" required></div>
+            <div><label class="lbl">Nama Owner</label><input id="setOwner"></div>
+            <div><label class="lbl">No. WhatsApp Owner (untuk kirim laporan)</label><input id="setOwnerWA" placeholder="081234567890"><div class="hint-sm">Isi nomor owner agar tombol “Kirim WA” langsung membuka chat ke owner.</div></div>
+            <div class="full"><label class="lbl">Alamat</label><input id="setAddress" placeholder="Jl. …"></div>
+            <div><label class="lbl">💰 Harga Siang / Reguler per jam (Rp)</label><input type="number" id="setPriceDay" min="0" step="1000" required></div>
+            <div><label class="lbl">🌙 Harga Malam / Prime Time per jam (Rp)</label><input type="number" id="setPriceNight" min="0" step="1000" required></div>
+            <div><label class="lbl">Jam buka (0–23)</label><input type="number" id="setOpen" min="0" max="23" required></div>
+            <div><label class="lbl">Jam tutup (1–24)</label><input type="number" id="setClose" min="1" max="24" required></div>
+            <div class="full"><label class="lbl">Nama lapangan (pisahkan dengan koma)</label><input id="setFields" placeholder="Lapangan 1, Lapangan 2"><div class="hint-sm">Jika hanya punya 1 lapangan, cukup tulis: Lapangan 1</div></div>
+            <div class="full"><button class="btn btn-green">💾 Simpan Pengaturan</button></div>
+          </form>
+        </div>
+        <div>
+          <div class="card">
+            <h3>🗄️ Backup & Pindah Data</h3>
+            <p class="hint-sm" style="font-size:13.5px">Data tersimpan di browser perangkat ini. Backup secara berkala (mis. tiap akhir bulan), simpan file-nya di WA/email owner. File backup bisa di-<i>import</i> kembali di HP/komputer lain.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-dark" onclick="exportJSON()">⬇️ Backup Data (JSON)</button>
+              <label class="btn btn-line" style="margin:0">⬆️ Import Backup<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>
+              <button class="btn btn-line" onclick="exportAllCSV()">⬇️ Export Semua ke Excel (CSV)</button>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+          <div class="card">
+            <h3>🧪 Data Contoh / Reset</h3>
+            <p class="hint-sm" style="font-size:13.5px">Saat pertama dibuka, aplikasi berisi beberapa data contoh bertuliskan “Contoh” agar terlihat cara kerjanya. Hapus bila sudah siap dipakai sungguhan.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-amber" onclick="seedDemo(true)">Isi Data Contoh Lagi</button>
+              <button class="btn btn-red" onclick="hapusSemuaData()">🗑️ Hapus Semua Transaksi</button>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+          <div class="card">
+            <h3>❓ Cara Pakai Singkat</h3>
+            <ol style="line-height:1.8;font-size:14px;margin:0;padding-left:20px">
+              <li>Isi <b>No. WA Owner</b> & harga sewa di Pengaturan.</li>
+              <li>Ada yang booking → klik <b>Booking Baru</b> (atau klik jam kosong di Jadwal).</li>
+              <li>Penyewa beli minum/snack → catat di <b>Kasir</b>.</li>
+              <li>Ada pengeluaran (listrik, beli stok) → catat di <b>Pengeluaran</b>.</li>
+              <li>Sore/malam → buka <b>Laporan Kas → Harian</b> → <b>Kirim WA Gambar (Nota POS)</b> / <b>Print</b>.</li>
+            </ol>
+          </div>
+          <div style="height:14px"></div>
+          <div class="card dev-card">
+            <div style="display:flex;gap:13px;align-items:center">
+              <div class="dev-logo">B</div>
+              <div>
+                <h3 style="margin:0">Tentang Aplikasi</h3>
+                <div style="font-size:13px;color:#bfe9cd;margin-top:3px">YONA FUTSAL — Pembukuan & Booking Lapangan • Versi 1.2</div>
+              </div>
+            </div>
+            <p style="line-height:1.65;font-size:14.5px;margin:13px 0 0">Aplikasi ini <b>dikembangkan oleh BolangCorp</b>.</p>
+            <p style="line-height:1.65;font-size:14px;margin:8px 0 0;color:#dff7e6">🐛 Mengalami <b>bug, error, atau gangguan teknis</b>? Silakan hubungi developer melalui WhatsApp. Agar cepat ditangani, sertakan <b>tangkapan layar (screenshot)</b> dan ceritakan singkat apa yang sedang dilakukan sebelum masalah muncul.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <a class="btn btn-wa" href="https://wa.me/6281392399300?text=Halo%20BolangCorp%2C%20saya%20pengguna%20aplikasi%20YONA%20FUTSAL.%20Saya%20mengalami%20bug%2Fgangguan%20teknis%3A%20" target="_blank" rel="noopener">💬 Hubungi Developer — Bug & Bantuan Teknis</a>
+            </div>
+            <p style="font-size:12px;color:#a9d8ba;margin:12px 0 0">Nomor WhatsApp developer tidak ditampilkan demi privasi — cukup tekan tombol di atas atau gelembung WhatsApp hijau di pojok kanan bawah aplikasi.</p>
+            <p style="font-size:12.5px;color:#a9d8ba;margin:10px 0 0;border-top:1px solid rgba(255,255,255,.18);padding-top:10px">© 2026 BolangCorp • Dibuat untuk YONA FUTSAL ⚽</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="printArea"></div>
+  </main>
+</div>
+
+<!-- Modal Booking -->
+<div class="modal-wrap" id="bookingModal">
+  <div class="modal">
+    <h3 id="bkModalTitle">📋 Booking Lapangan Baru</h3><div class="m-sub">Tanggal sewa, jam mulai & jam berakhir tercatat otomatis. Harga bisa dipilih 50rb / 80rb atau diisi sendiri.</div>
+    <form class="form-grid" onsubmit="simpanBooking(event)">
+      <input type="hidden" id="bkId">
+      <div><label class="lbl">Nama penyewa / tim *</label><input id="bkCustomer" required placeholder="contoh: Tim Garuda / Budi Santoso"></div>
+      <div><label class="lbl">No. WhatsApp penyewa</label><input id="bkPhone" placeholder="0812…"></div>
+      <div><label class="lbl">📅 Tanggal sewa *</label><input type="date" id="bkDate" required onchange="calcBooking()"></div>
+      <div><label class="lbl">Lapangan</label><select id="bkField" onchange="calcBooking()"></select></div>
+      <div><label class="lbl">🕐 Jam mulai *</label><input type="time" id="bkStart" required step="1800" onchange="calcBooking(true)"></div>
+      <div><label class="lbl">⏱️ Durasi (jam)</label><select id="bkDuration" onchange="calcBooking()"><option value="1">1 jam</option><option value="1.5">1,5 jam</option><option value="2">2 jam</option><option value="2.5">2,5 jam</option><option value="3">3 jam</option><option value="4">4 jam</option></select></div>
+      <div><label class="lbl">💰 Pilihan harga per jam</label><select id="bkPriceType" onchange="calcBooking()"><option value="day" id="optDay">Siang — Rp 50.000</option><option value="night" id="optNight">Malam — Rp 80.000</option><option value="custom">Isi sendiri…</option></select></div>
+      <div id="bkCustomWrap" style="display:none"><label class="lbl">Harga per jam sendiri (Rp)</label><input type="number" id="bkCustomPrice" min="0" step="1000" placeholder="65000" oninput="calcBooking()"></div>
+      <div><label class="lbl">Status pembayaran</label><select id="bkStatusBayar" onchange="calcBooking()"><option>Lunas</option><option>DP</option><option>Belum Bayar</option><option>Batal</option></select></div>
+      <div><label class="lbl">Jumlah dibayar / DP (Rp)</label><input type="number" id="bkPaid" min="0" step="1000" oninput="calcBooking(false,true)"></div>
+      <div class="full"><label class="lbl">Catatan</label><input id="bkNotes" placeholder="contoh: sparring, pinjam rompi, dll."></div>
+      <div class="full calc-box" id="bkCalc">—</div>
+      <div class="full modal-actions">
+        <button type="button" class="btn btn-line" onclick="closeModal('bookingModal')">Batal</button>
+        <button type="submit" class="btn btn-green">💾 Simpan Booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Menu -->
+<div class="modal-wrap" id="menuModal">
+  <div class="modal" style="max-width:480px">
+    <h3 id="mnModalTitle">🍜 Tambah Menu</h3><div class="m-sub">Minuman, snack, atau makanan yang dijual di lokasi.</div>
+    <form class="form-grid" onsubmit="simpanMenu(event)">
+      <input type="hidden" id="mnId">
+      <div class="full"><label class="lbl">Nama menu *</label><input id="mnName" required placeholder="contoh: Pocari Sweat 500ml"></div>
+      <div><label class="lbl">Kategori</label><select id="mnCat"><option>Minuman</option><option>Snack</option><option>Makanan</option><option>Lainnya</option></select></div>
+      <div><label class="lbl">Harga jual (Rp) *</label><input type="number" id="mnPrice" min="0" step="500" required placeholder="5000"></div>
+      <div class="full"><label class="lbl">Stok (boleh kosong)</label><input type="number" id="mnStock" min="0" placeholder="Kosongkan jika tidak menghitung stok"></div>
+      <div class="full modal-actions"><button type="button" class="btn btn-line" onclick="closeModal('menuModal')">Batal</button><button class="btn btn-green">💾 Simpan Menu</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Nota -->
+<div class="modal-wrap" id="notaModal">
+  <div class="modal" style="max-width:440px">
+    <div id="notaContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-line" onclick="closeModal('notaModal')">Tutup</button>
+      <button class="btn btn-wa" id="notaImgBtn">📷📲 WA Gambar Nota</button>
+      <button class="btn btn-line" id="notaWABtn">📲 WA Teks</button>
+      <button class="btn btn-dark" id="notaPrintBtn">🖨️ Print Nota</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Preview Gambar Nota POS -->
+<div class="modal-wrap" id="imageModal">
+  <div class="modal" style="max-width:540px">
+    <h3>🧾 Gambar Nota POS — Siap Kirim ke WhatsApp</h3>
+    <div class="m-sub">Tampilan dibuat seperti struk kasir/thermal printer POS. Periksa dulu gambarnya, lalu kirim ke WA owner/penyewa atau simpan sebagai PNG.</div>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px">
+      <div style="flex:1;min-width:170px"><label class="lbl">Ukuran kertas struk</label>
+        <select id="paperSize" onchange="regenReceiptPreview()">
+          <option value="80" selected>80 mm (printer POS besar)</option>
+          <option value="58">58 mm (printer thermal kecil)</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:170px"><label class="lbl">Tampilan gambar</label>
+        <select id="paperStyle" onchange="regenReceiptPreview()">
+          <option value="fisik" selected>📸 Seperti foto struk fisik</option>
+          <option value="bersih">⬜ Struk bersih (putih polos)</option>
+        </select>
+      </div>
+    </div>
+    <div style="background:#e8ece9;border-radius:14px;padding:12px;max-height:56vh;overflow:auto;text-align:center">
+      <img id="receiptImg" alt="Gambar nota POS" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.25)">
+    </div>
+    <p class="hint-sm" id="receiptHint">Di aplikasi Android, tombol di bawah membuka WhatsApp dengan gambar sudah terlampir — tinggal pilih kontak owner lalu kirim. Di browser komputer, gambar akan diunduh/disimpan lalu bisa dilampirkan manual di WA.</p>
+    <div class="modal-actions">
+      <button class="btn btn-line" onclick="closeModal('imageModal')">Tutup</button>
+      <button class="btn btn-dark" id="receiptSaveBtn">⬇️ Simpan Gambar PNG</button>
+      <button class="btn btn-wa" id="receiptWABtn" style="font-size:15px">📷📲 KIRIM KE WHATSAPP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gelembung WhatsApp Developer (BolangCorp) — nomor disembunyikan, hubungi bila ada bug / gangguan teknis -->
+<a class="wa-bubble" href="https://wa.me/6281392399300?text=Halo%20BolangCorp%2C%20saya%20pengguna%20aplikasi%20YONA%20FUTSAL.%20Saya%20mengalami%20bug%2Fgangguan%20teknis%3A%20" target="_blank" rel="noopener" aria-label="Hubungi BolangCorp melalui WhatsApp jika ada bug dan gangguan teknis" title="Ada bug / gangguan teknis? Chat developer BolangCorp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  <span class="wa-txt"><b>Ada Bug?</b><small>Chat Developer • BolangCorp</small></span>
+</a>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const rp=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID');
+const rpShort=n=>{n=Number(n)||0; if(Math.abs(n)>=1000000)return 'Rp '+(n/1000000).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt'; if(Math.abs(n)>=1000)return 'Rp '+Math.round(n/1000)+' rb'; return rp(n)};
+const pad=n=>String(n).padStart(2,'0');
+function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+const todayStr=()=>dstr(new Date());
+const monthStr=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+function fmtDate(s){if(!s)return'-';const d=new Date(s.slice(0,10)+'T00:00:00');return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function fmtDateShort(s){if(!s)return'-';const d=new Date(s.slice(0,10)+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return dstr(d)}
+function timeToMin(t){const[h,m]=t.split(':').map(Number);return h*60+(m||0)}
+function minToTime(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normWA(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='62'+p.slice(1);if(p&&!p.startsWith('62'))p='62'+p;return p}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function openWATo(phone,text){const p=normWA(phone);const url=p?`https://wa.me/${p}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`;window.location.href=url}
+function statusBadge(s){return `<span class="badge b-${s==='Lunas'?'lunas':s==='DP'?'dp':s==='Batal'?'batal':'belum'}">${esc(s)}</span>`}
+function closeModal(id){$(id).classList.remove('show')}
+
+/* ================= DATABASE ================= */
+const DBKEY='yonaFutsalDB_v1';
+let DB;
+function defaultMenus(){return [
+ ['Aqua 600ml','Minuman',5000,24],['Le Minerale 600ml','Minuman',5000,24],['Teh Pucuk Harum','Minuman',6000,24],
+ ['Pocari Sweat 500ml','Minuman',8000,12],['Mizone','Minuman',7000,12],['You C1000','Minuman',9000,12],
+ ['Es Teh Manis','Minuman',5000,''],['Kopi Susu / Good Day','Minuman',5000,20],['Extra Joss Susu','Minuman',7000,20],
+ ['Susu STMJ','Minuman',8000,''],['Indomie Goreng','Makanan',10000,20],['Indomie + Telur','Makanan',13000,20],
+ ['Nasi + Telur','Makanan',12000,''],['Roti Bakar','Makanan',8000,10],['Chiki / Keripik','Snack',5000,20],
+ ['Kacang / Kuaci','Snack',3000,20],['Permen (per pcs)','Snack',1000,50],['Rokok (per bungkus)','Lainnya',25000,5],
+ ['Sewa Rompi 1 set','Lainnya',10000,''],['Sewa Bola cadangan','Lainnya',5000,'']
+].map(m=>({id:uid()+Math.random(),name:m[0],category:m[1],price:m[2],stock:m[3]===''?null:m[3]}))}
+function defaultDB(){return {settings:{name:'YONA FUTSAL',ownerName:'Owner',ownerWA:'',address:'',priceDay:50000,priceNight:80000,openHour:8,closeHour:24,fields:['Lapangan 1','Lapangan 2']},bookings:[],menus:defaultMenus(),sales:[],expenses:[]}}
+function loadDB(){try{const raw=localStorage.getItem(DBKEY);if(raw){DB=JSON.parse(raw);return}}catch(e){} DB=defaultDB();seedDemo(false);}
+function saveDB(){try{localStorage.setItem(DBKEY,JSON.stringify(DB))}catch(e){toast('⚠️ Penyimpanan penuh/gagal menyimpan')}}
+function seedDemo(announce){
+  const t=todayStr(), tm=addDays(t,1), yd=addDays(t,-1), S=DB.settings;
+  const mk=(date,start,dur,cust,phone,field,price,status,paid)=>({id:uid()+Math.random(),customer:cust,phone:phone,date:date,start:start,duration:dur,end:minToTime(timeToMin(start)+dur*60),field:field,pricePerHour:price,total:price*dur,paid:paid,status:status,notes:'Contoh — boleh dihapus',createdAt:new Date().toISOString()});
+  DB.bookings.push(
+    mk(yd,'19:00',2,'Tim Garuda (Contoh)','081200000001',S.fields[0],S.priceNight,'Lunas',S.priceNight*2),
+    mk(t,'16:00',1,'SMK Bintang (Contoh)','081200000002',S.fields[0],S.priceDay,'Lunas',S.priceDay),
+    mk(t,'19:00',2,'Tim Garuda (Contoh)','081200000001',S.fields[0],S.priceNight,'DP',50000),
+    mk(tm,'20:00',1,'Kantor Sejahtera (Contoh)','081200000003',S.fields[S.fields.length-1],S.priceNight,'Belum Bayar',0)
+  );
+  const m1=DB.menus[0],m2=DB.menus[3];
+  DB.sales.push({id:uid(),date:t,datetime:t+'T17:30',customer:'SMK Bintang (Contoh)',items:[{menuId:m1.id,name:m1.name,price:m1.price,qty:5},{menuId:m2.id,name:m2.name,price:m2.price,qty:2}],total:m1.price*5+m2.price*2,payment:'Tunai',createdAt:new Date().toISOString()});
+  DB.expenses.push({id:uid(),date:yd,category:'Listrik & Air',description:'Token listrik (Contoh)',amount:100000});
+  saveDB(); if(announce){toast('✅ Data contoh ditambahkan');renderAll()}
+}
+function hapusSemuaData(){if(!confirm('Hapus SEMUA booking, penjualan & pengeluaran? Menu dan pengaturan tetap ada. Tindakan ini tidak bisa dibatalkan!'))return;DB.bookings=[];DB.sales=[];DB.expenses=[];cart=[];saveDB();renderAll();toast('🗑️ Semua transaksi dihapus')}
+
+/* ================= KAS ENGINE ================= */
+function kasEntries(){
+  const out=[];
+  DB.bookings.filter(b=>b.status!=='Batal').forEach(b=>{if(Number(b.paid)>0)out.push({date:b.date,type:'Sewa Lapangan',desc:`${b.field} ${b.start}–${b.end} (${b.duration} jam)`,customer:b.customer,income:Number(b.paid),expense:0,ref:b})});
+  DB.sales.forEach(s=>out.push({date:s.date,type:'Penjualan',desc:s.items.map(i=>`${i.name} x${i.qty}`).join(', '),customer:s.customer||'Umum',income:Number(s.total),expense:0,ref:s}));
+  DB.expenses.forEach(e=>out.push({date:e.date,type:'Pengeluaran',desc:e.description,customer:e.category,income:0,expense:Number(e.amount),ref:e}));
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+function sumKas(entries){return entries.reduce((a,e)=>({income:a.income+e.income,expense:a.expense+e.expense,sewa:a.sewa+(e.type==='Sewa Lapangan'?e.income:0),jualan:a.jualan+(e.type==='Penjualan'?e.income:0)}),{income:0,expense:0,sewa:0,jualan:0})}
+function slotsFor(date,field){
+  const S=DB.settings,out=[];
+  for(let h=S.openHour;h<S.closeHour;h++){const st=pad(h)+':00',sMin=h*60,eMin=sMin+60;
+    const bk=DB.bookings.find(b=>b.date===date&&b.field===field&&b.status!=='Batal'&&timeToMin(b.start)<eMin&&timeToMin(b.start)+b.duration*60>sMin);
+    out.push({start:st,end:minToTime(eMin),booking:bk||null});}
+  return out;
+}
+
+/* ================= NAVIGATION ================= */
+const TITLES={dashboard:'Dashboard',jadwal:'Jadwal & Jam Kosong',booking:'Booking Lapangan',kasir:'Kasir Minuman & Snack',menu:'Menu & Harga',pelanggan:'Data Pelanggan',pengeluaran:'Pengeluaran',laporan:'Laporan Kas',pengaturan:'Pengaturan'};
+function goPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('show'));$('page-'+p).classList.add('show');document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=TITLES[p];window.scrollTo({top:0})}
+document.querySelectorAll('#mainNav button').forEach(b=>b.addEventListener('click',()=>goPage(b.dataset.page)));
+
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+  const t=todayStr(),mo=monthStr(),entries=kasEntries();
+  const hIni=sumKas(entries.filter(e=>e.date===t)), bln=sumKas(entries.filter(e=>e.date.startsWith(mo)));
+  const bkToday=DB.bookings.filter(b=>b.date===t&&b.status!=='Batal');
+  let jamKosong=0,jamTotal=0;DB.settings.fields.forEach(f=>{slotsFor(t,f).forEach(s=>{jamTotal++;if(!s.booking)jamKosong++})});
+  const belumLunas=DB.bookings.filter(b=>b.status!=='Batal'&&b.status!=='Lunas');
+  const tunggakan=belumLunas.reduce((a,b)=>a+(b.total-b.paid),0);
+  $('dashStats').innerHTML=`
+   <div class="card stat"><div class="ico">💵</div><div class="label">Kas Masuk Hari Ini</div><div class="value">${rp(hIni.income)}</div><div class="hint">Sewa ${rp(hIni.sewa)} • Jualan ${rp(hIni.jualan)} • Keluar ${rp(hIni.expense)}</div></div>
+   <div class="card stat"><div class="ico">📆</div><div class="label">Kas Bulan Ini (Bersih)</div><div class="value">${rp(bln.income-bln.expense)}</div><div class="hint">Masuk ${rp(bln.income)} • Keluar ${rp(bln.expense)}</div></div>
+   <div class="card stat"><div class="ico">⚽</div><div class="label">Booking Hari Ini</div><div class="value">${bkToday.length} tim</div><div class="hint">${bkToday.reduce((a,b)=>a+Number(b.duration),0)} jam terpakai dari ${jamTotal} jam tersedia</div></div>
+   <div class="card stat"><div class="ico">🟢</div><div class="label">Jam Kosong Hari Ini</div><div class="value">${jamKosong} jam</div><div class="hint">${tunggakan>0?`⚠️ Belum lunas: ${rp(tunggakan)} (${belumLunas.length} booking)`:'✅ Semua booking sudah lunas'}</div></div>`;
+  $('dashToday').innerHTML=bkToday.length?`<div class="table-wrap"><table><thead><tr><th>Jam</th><th>Penyewa</th><th>Lapangan</th><th>Status</th></tr></thead><tbody>${bkToday.sort((a,b)=>a.start<b.start?-1:1).map(b=>`<tr><td class="nowrap"><b>${b.start}–${b.end}</b></td><td>${esc(b.customer)}</td><td>${esc(b.field)}</td><td>${statusBadge(b.status)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">🟢 <b>Hari ini masih FULL KOSONG</b><br>Belum ada penyewa. Klik “Booking Baru” bila ada yang sewa.</div>`;
+  // chart 7 hari
+  const days=[...Array(7)].map((_,i)=>addDays(t,i-6));const vals=days.map(d=>sumKas(entries.filter(e=>e.date===d)).income);const max=Math.max(...vals,1);
+  $('dashChart').innerHTML=`<div class="bar-chart">${days.map((d,i)=>`<div class="col"><div class="bv">${vals[i]?rpShort(vals[i]):''}</div><div class="bar" style="height:${Math.round(vals[i]/max*95)}px"></div>${new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short'})}<br>${new Date(d+'T00:00:00').getDate()}</div>`).join('')}</div><p class="hint-sm" style="text-align:center">Kas masuk (sewa dibayar + penjualan) per hari</p>`;
+  const last=[...entries].sort((a,b)=>a.date<b.date?1:-1).slice(0,7);
+  $('dashKas').innerHTML=last.length?last.map(e=>`<div class="kv"><span>${e.expense?'🔴':'🟢'} ${fmtDateShort(e.date)} — ${esc(e.type)}<br><small style="color:var(--muted)">${esc(e.customer)}</small></span><b style="color:${e.expense?'var(--red)':'var(--green2)'}">${e.expense?'−':'+'} ${rp(e.expense||e.income)}</b></div>`).join(''):'<div class="empty">Belum ada transaksi kas.</div>';
+  const agg=customerAgg(b=>b.date.startsWith(mo),s=>s.date.startsWith(mo)).slice(0,5);
+  $('dashTop').innerHTML=agg.length?agg.map((c,i)=>`<div class="kv"><span>${['🥇','🥈','🥉','4.','5.'][i]} <b>${esc(c.name)}</b><br><small style="color:var(--muted)">${c.count}× main • ${c.hours} jam</small></span><b>${rp(c.totalAll)}</b></div>`).join(''):'<div class="empty">Belum ada pelanggan bulan ini.</div>';
+}
+
+/* ================= JADWAL ================= */
+let jadwalMode='slot';
+function jadwalView(v){jadwalMode=v;$('jadwalSlot').style.display=v==='slot'?'':'none';$('jadwalKal').style.display=v==='kalender'?'':'none';$('tabSlot').classList.toggle('active',v==='slot');$('tabKal').classList.toggle('active',v==='kalender');if(v==='kalender')renderKalender();else renderJadwal()}
+function setJadwalToday(){$('jadwalDate').value=todayStr();renderJadwal()}
+function shiftJadwal(n){$('jadwalDate').value=addDays($('jadwalDate').value||todayStr(),n);renderJadwal()}
+function renderJadwal(){
+  const date=$('jadwalDate').value||todayStr(),field=$('jadwalField').value||DB.settings.fields[0];
+  const slots=slotsFor(date,field),kosong=slots.filter(s=>!s.booking).length,terisi=slots.length-kosong;
+  $('jadwalSummary').innerHTML=`<b>${fmtDate(date)}</b> — ${esc(field)}: <span class="badge b-terisi">${terisi} jam terisi</span> <span class="badge b-kosong">${kosong} jam kosong</span> ${terisi===0?'&nbsp;🟢 <b>Hari ini di lapangan ini FULL KOSONG (belum ada penyewa)</b>':''} ${kosong===0?'&nbsp;🔴 <b>FULL / PENUH</b>':''}`;
+  $('slotGrid').innerHTML=slots.map(s=>s.booking
+    ?`<button class="slot terisi" onclick="openBooking('${s.booking.id}')"><div class="jam">${s.start}–${s.end}</div><div><span class="badge b-terisi">TERISI</span></div><div class="siapa">⚽ <b>${esc(s.booking.customer)}</b><br>${s.booking.start}–${s.booking.end} • ${statusBadge(s.booking.status)}</div></button>`
+    :`<button class="slot kosong" onclick="openBooking(null,'${date}','${s.start}','${esc(field)}')"><div class="jam">${s.start}–${s.end}</div><div><span class="badge b-kosong">KOSONG</span></div><div class="siapa">Klik untuk booking →</div></button>`).join('');
+}
+function shiftKal(n){const v=$('kalMonth').value||monthStr();const[y,m]=v.split('-').map(Number);const d=new Date(y,m-1+n,1);$('kalMonth').value=monthStr(d);renderKalender()}
+function renderKalender(){
+  const v=$('kalMonth').value||monthStr();const[y,m]=v.split('-').map(Number);
+  const first=new Date(y,m-1,1),startOffset=(first.getDay()+6)%7; // Senin pertama
+  const startD=new Date(y,m-1,1-startOffset);const t=todayStr();
+  let html=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(startD);d.setDate(startD.getDate()+i);const ds=dstr(d),inMonth=d.getMonth()===m-1;
+    let jamT=0,jamK=0,nBk=0;DB.settings.fields.forEach(f=>slotsFor(ds,f).forEach(s=>{s.booking?jamT++:jamK++}));nBk=DB.bookings.filter(b=>b.date===ds&&b.status!=='Batal').length;
+    const cls=jamT===0?'full-kosong':(jamK===0?'penuh':'');
+    html+=`<button class="day ${cls} ${ds===t?'today':''} ${inMonth?'':'out'}" onclick="klikKalender('${ds}')"><div class="dnum">${d.getDate()} ${ds===t?'<small style="color:var(--green2)">• hari ini</small>':''}</div><div class="dinfo">${jamT===0?'🟢 <b>FULL KOSONG</b><br>belum ada penyewa':jamK===0?'🔴 <b>PENUH</b><br>'+nBk+' booking':`⚽ ${nBk} booking<br>🟢 ${jamK} jam kosong`}</div></button>`;}
+  $('calGrid').innerHTML=html;
+}
+function klikKalender(ds){$('jadwalDate').value=ds;jadwalView('slot')}
+
+/* ================= BOOKING ================= */
+function fillFieldSelects(){
+  const opts=DB.settings.fields.map(f=>`<option>${esc(f)}</option>`).join('');
+  const curJ=$('jadwalField').value,curB=$('bkField').value;
+  $('jadwalField').innerHTML=opts;$('bkField').innerHTML=opts;
+  if(DB.settings.fields.includes(curJ))$('jadwalField').value=curJ;
+  if(DB.settings.fields.includes(curB))$('bkField').value=curB;
+  $('optDay').textContent=`☀️ Siang/Reguler — ${rp(DB.settings.priceDay)}/jam`;
+  $('optNight').textContent=`🌙 Malam/Prime — ${rp(DB.settings.priceNight)}/jam`;
+}
+function bookingPrice(){const t=$('bkPriceType').value;return t==='day'?DB.settings.priceDay:t==='night'?DB.settings.priceNight:(Number($('bkCustomPrice').value)||0)}
+function calcBooking(autoPrice,manualPaid){
+  if(autoPrice&&$('bkStart').value){const h=Number($('bkStart').value.split(':')[0]);if($('bkPriceType').value!=='custom')$('bkPriceType').value=h>=17?'night':'day';}
+  $('bkCustomWrap').style.display=$('bkPriceType').value==='custom'?'':'none';
+  const price=bookingPrice(),dur=Number($('bkDuration').value)||1,total=price*dur,start=$('bkStart').value;
+  const end=start?minToTime(timeToMin(start)+dur*60):'—';
+  if(!manualPaid){if($('bkStatusBayar').value==='Lunas')$('bkPaid').value=total; if($('bkStatusBayar').value==='Belum Bayar'||$('bkStatusBayar').value==='Batal')$('bkPaid').value=$('bkStatusBayar').value==='Batal'?($('bkPaid').value||0):0;}
+  const paid=Number($('bkPaid').value)||0,sisa=total-paid;
+  // cek bentrok
+  let warn='';const date=$('bkDate').value,field=$('bkField').value,id=$('bkId').value;
+  if(date&&start){const s=timeToMin(start),e=s+dur*60;const bentrok=DB.bookings.find(b=>b.id!==id&&b.date===date&&b.field===field&&b.status!=='Batal'&&timeToMin(b.start)<e&&timeToMin(b.start)+b.duration*60>s);if(bentrok)warn=`<br>⚠️ <b style="color:var(--red)">BENTROK!</b> Jam ini sudah disewa ${esc(bentrok.customer)} (${bentrok.start}–${bentrok.end}). Booking tidak bisa disimpan.`;}
+  $('bkCalc').innerHTML=`📅 <b>${date?fmtDate(date):'(pilih tanggal)'}</b> &nbsp; 🕐 <b>${start||'—'} s/d ${end}</b> (${dur} jam) &nbsp; ⚽ ${esc(field||'')}<br>💰 Harga: ${rp(price)}/jam × ${dur} jam = <b style="font-size:17px">${rp(total)}</b> &nbsp;|&nbsp; Dibayar: <b>${rp(paid)}</b> &nbsp;|&nbsp; Sisa: <b style="color:${sisa>0?'var(--red)':'var(--green2)'}">${rp(sisa)}</b>${warn}`;
+  return {price,dur,total,end,bentrok:!!warn};
+}
+function openBooking(id,prefDate,prefStart,prefField){
+  fillFieldSelects();
+  const b=id?DB.bookings.find(x=>x.id===id):null;
+  $('bkModalTitle').textContent=b?'✏️ Ubah Booking':'📋 Booking Lapangan Baru';
+  $('bkId').value=b?b.id:'';$('bkCustomer').value=b?b.customer:'';$('bkPhone').value=b?(b.phone||''):'';
+  $('bkDate').value=b?b.date:(prefDate||todayStr());$('bkStart').value=b?b.start:(prefStart||'19:00');
+  $('bkDuration').value=b?String(b.duration):'1'; if(prefField)$('bkField').value=prefField; if(b)$('bkField').value=b.field;
+  if(b){ if(b.pricePerHour===DB.settings.priceDay)$('bkPriceType').value='day';else if(b.pricePerHour===DB.settings.priceNight)$('bkPriceType').value='night';else{$('bkPriceType').value='custom';$('bkCustomPrice').value=b.pricePerHour} }
+  else{const h=Number(($('bkStart').value||'19:00').split(':')[0]);$('bkPriceType').value=h>=17?'night':'day';$('bkCustomPrice').value=''}
+  $('bkStatusBayar').value=b?b.status:'Lunas';$('bkPaid').value=b?b.paid:'';$('bkNotes').value=b?(b.notes||''):'';
+  calcBooking(false,!!b);
+  $('bookingModal').classList.add('show');
+}
+function simpanBooking(ev){
+  ev.preventDefault();const c=calcBooking(false,true);
+  if(c.bentrok){alert('Jadwal BENTROK dengan penyewa lain di lapangan & jam yang sama. Silakan pilih jam/lapangan lain.');return}
+  if(c.price<=0){alert('Harga per jam belum diisi.');return}
+  const id=$('bkId').value;
+  const data={customer:$('bkCustomer').value.trim(),phone:$('bkPhone').value.trim(),date:$('bkDate').value,field:$('bkField').value,start:$('bkStart').value,duration:c.dur,end:c.end,pricePerHour:c.price,total:c.total,paid:Math.min(Number($('bkPaid').value)||0,c.total),status:$('bkStatusBayar').value,notes:$('bkNotes').value.trim()};
+  let saved;
+  if(id){saved=DB.bookings.find(x=>x.id===id);Object.assign(saved,data)}
+  else{saved={id:uid(),createdAt:new Date().toISOString(),...data};DB.bookings.push(saved)}
+  saveDB();closeModal('bookingModal');renderAll();toast('✅ Booking tersimpan');showNotaBooking(saved.id,true);
+}
+function delBooking(id){const b=DB.bookings.find(x=>x.id===id);if(!confirm(`Hapus booking "${b.customer}" tanggal ${fmtDateShort(b.date)} jam ${b.start}?`))return;DB.bookings=DB.bookings.filter(x=>x.id!==id);saveDB();renderAll();toast('🗑️ Booking dihapus')}
+function lunasiBooking(id){const b=DB.bookings.find(x=>x.id===id);b.paid=b.total;b.status='Lunas';saveDB();renderAll();toast('✅ Booking dilunasi: '+b.customer)}
+function renderBookings(){
+  const q=($('bkSearch').value||'').toLowerCase(),from=$('bkFrom').value,to=$('bkTo').value,st=$('bkStatus').value;
+  let list=[...DB.bookings].sort((a,b)=>(a.date+a.start)<(b.date+b.start)?1:-1);
+  list=list.filter(b=>(!q||(b.customer+' '+(b.phone||'')).toLowerCase().includes(q))&&(!from||b.date>=from)&&(!to||b.date<=to)&&(!st||b.status===st));
+  const aktif=list.filter(b=>b.status!=='Batal');
+  $('bkSummary').innerHTML=`Menampilkan <b>${list.length} booking</b> • Nilai sewa: <b>${rp(aktif.reduce((a,b)=>a+b.total,0))}</b> • Sudah dibayar: <b style="color:var(--green2)">${rp(aktif.reduce((a,b)=>a+Number(b.paid),0))}</b> • Sisa belum bayar: <b style="color:var(--red)">${rp(aktif.reduce((a,b)=>a+(b.total-b.paid),0))}</b>`;
+  $('bkBody').innerHTML=list.length?list.map(b=>`<tr style="${b.status==='Batal'?'opacity:.5':''}"><td class="nowrap"><b>${fmtDateShort(b.date)}</b><br><small>${new Date(b.date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'})}</small></td><td class="nowrap">${b.start}–${b.end}<br><small>(${b.duration} jam)</small></td><td><b>${esc(b.customer)}</b>${b.phone?`<br><small>📱 ${esc(b.phone)}</small>`:''}${b.notes?`<br><small style="color:var(--muted)">${esc(b.notes)}</small>`:''}</td><td>${esc(b.field)}</td><td class="num">${rp(b.pricePerHour)}</td><td class="num"><b>${rp(b.total)}</b></td><td class="num">${rp(b.paid)}${b.total>b.paid&&b.status!=='Batal'?`<br><small style="color:var(--red)">sisa ${rp(b.total-b.paid)}</small>`:''}</td><td>${statusBadge(b.status)}</td>
+  <td class="no-print nowrap"><button class="btn btn-line btn-sm" onclick="openBooking('${b.id}')">✏️ Ubah</button> ${b.status!=='Lunas'&&b.status!=='Batal'?`<button class="btn btn-green btn-sm" onclick="lunasiBooking('${b.id}')">✔ Lunasi</button>`:''} <button class="btn btn-line btn-sm" onclick="showNotaBooking('${b.id}')">🧾 Nota</button> ${b.phone?`<button class="btn btn-wa btn-sm" onclick="waKonfirmasi('${b.id}')">📲 WA</button>`:''} <button class="btn btn-red btn-sm" onclick="delBooking('${b.id}')">🗑️</button></td></tr>`).join(''):`<tr><td colspan="9"><div class="empty">Tidak ada booking pada filter ini.<br>Jika tanggal tersebut memang tidak ada penyewa, artinya hari itu <b>KOSONG</b> — terlihat juga di menu Jadwal.</div></td></tr>`;
+}
+function waKonfirmasi(id){const b=DB.bookings.find(x=>x.id===id);const sisa=b.total-b.paid;
+  openWATo(b.phone,`Halo *${b.customer}* ⚽\n\nKonfirmasi booking *${DB.settings.name}*:\n📅 ${fmtDate(b.date)}\n🕐 Jam ${b.start} – ${b.end} (${b.duration} jam)\n🏟️ ${b.field}\n💰 Total: ${rp(b.total)}\n✅ Sudah dibayar: ${rp(b.paid)}${sisa>0?`\n⚠️ Sisa pembayaran: *${rp(sisa)}*`:''}\n📌 Status: ${b.status}\n\nMohon datang 10 menit sebelum jam main. Terima kasih! 🙏`)}
+
+/* ================= MENU & KASIR ================= */
+let cart=[],kasirCat='Semua';
+function renderMenus(){
+  const q=($('menuSearch').value||'').toLowerCase();
+  const list=DB.menus.filter(m=>!q||m.name.toLowerCase().includes(q));
+  $('menuBody').innerHTML=list.length?list.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td><span class="badge b-info">${esc(m.category)}</span></td><td class="num"><b>${rp(m.price)}</b></td><td class="num">${m.stock===null||m.stock===undefined||m.stock===''?'—':(Number(m.stock)<=3?`<b style="color:var(--red)">${m.stock} ⚠️</b>`:m.stock)}</td><td class="no-print nowrap"><button class="btn btn-line btn-sm" onclick="openMenu('${m.id}')">✏️ Ubah</button> <button class="btn btn-red btn-sm" onclick="delMenu('${m.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">Menu tidak ditemukan.</div></td></tr>';
+}
+function openMenu(id){const m=id?DB.menus.find(x=>x.id===id):null;$('mnModalTitle').textContent=m?'✏️ Ubah Menu':'🍜 Tambah Menu';$('mnId').value=m?m.id:'';$('mnName').value=m?m.name:'';$('mnCat').value=m?m.category:'Minuman';$('mnPrice').value=m?m.price:'';$('mnStock').value=m&&(m.stock!==null&&m.stock!==undefined)?m.stock:'';$('menuModal').classList.add('show')}
+function simpanMenu(ev){ev.preventDefault();const id=$('mnId').value;const data={name:$('mnName').value.trim(),category:$('mnCat').value,price:Number($('mnPrice').value)||0,stock:$('mnStock').value==='' ?null:Number($('mnStock').value)};
+  if(id)Object.assign(DB.menus.find(x=>x.id===id),data);else DB.menus.push({id:uid(),...data});
+  saveDB();closeModal('menuModal');renderMenus();renderKasirMenus();toast('✅ Menu tersimpan')}
+function delMenu(id){const m=DB.menus.find(x=>x.id===id);if(!confirm(`Hapus menu "${m.name}"?`))return;DB.menus=DB.menus.filter(x=>x.id!==id);cart=cart.filter(c=>c.menuId!==id);saveDB();renderMenus();renderKasirMenus();renderCart()}
+function renderKasirMenus(){
+  const cats=['Semua',...new Set(DB.menus.map(m=>m.category))];
+  $('kasirCats').innerHTML=cats.map(c=>`<button class="chip ${kasirCat===c?'active':''}" onclick="kasirCat='${c}';renderKasirMenus()">${c}</button>`).join('');
+  const q=($('kasirSearch').value||'').toLowerCase();
+  const list=DB.menus.filter(m=>(kasirCat==='Semua'||m.category===kasirCat)&&(!q||m.name.toLowerCase().includes(q)));
+  $('kasirMenus').innerHTML=list.length?list.map(m=>`<button class="menu-item" onclick="addCart('${m.id}')"><div class="ct">${esc(m.category)}${m.stock!==null&&m.stock!==undefined?` • stok ${m.stock}`:''}</div><div class="nm">${esc(m.name)}</div><div class="pr">${rp(m.price)}</div><div class="ct">＋ tambahkan</div></button>`).join(''):'<div class="empty">Menu kosong. Tambahkan di menu “Menu & Harga”.</div>';
+}
+function addCart(menuId){const m=DB.menus.find(x=>x.id===menuId);const ex=cart.find(c=>c.menuId===menuId);if(ex)ex.qty++;else cart.push({menuId:m.id,name:m.name,price:m.price,qty:1});renderCart()}
+function chQty(menuId,d){const it=cart.find(c=>c.menuId===menuId);if(!it)return;it.qty+=d;if(it.qty<=0)cart=cart.filter(c=>c.menuId!==menuId);renderCart()}
+function clearCart(){cart=[];$('cartCustomer').value='';renderCart()}
+function renderCart(){
+  $('cartItems').innerHTML=cart.length?cart.map(c=>`<div class="cart-row"><span><b>${esc(c.name)}</b><br><small>${rp(c.price)} × ${c.qty}</small></span><span style="text-align:right"><button class="qty-btn" onclick="chQty('${c.menuId}',-1)">−</button> <b>${c.qty}</b> <button class="qty-btn" onclick="chQty('${c.menuId}',1)">+</button><br><b>${rp(c.price*c.qty)}</b></span></div>`).join(''):'<div class="empty">Keranjang masih kosong.<br>Klik menu di samping untuk menambahkan.</div>';
+  $('cartTotal').textContent=rp(cart.reduce((a,c)=>a+c.price*c.qty,0));
+}
+function simpanPenjualan(){
+  if(!cart.length){toast('🛒 Keranjang masih kosong');return}
+  const dt=$('cartDate').value||(todayStr()+'T12:00');
+  const sale={id:uid(),datetime:dt,date:dt.slice(0,10),customer:$('cartCustomer').value.trim()||'Umum',items:cart.map(c=>({...c})),total:cart.reduce((a,c)=>a+c.price*c.qty,0),payment:$('cartPay').value,createdAt:new Date().toISOString()};
+  sale.items.forEach(it=>{const m=DB.menus.find(x=>x.id===it.menuId);if(m&&m.stock!==null&&m.stock!==undefined&&m.stock!=='')m.stock=Math.max(0,Number(m.stock)-it.qty)});
+  DB.sales.push(sale);saveDB();clearCart();renderAll();toast('✅ Penjualan tersimpan: '+rp(sale.total));showNotaSale(sale.id,true);
+}
+function delSale(id){if(!confirm('Hapus penjualan ini? Stok tidak otomatis kembali — sesuaikan di Menu bila perlu.'))return;DB.sales=DB.sales.filter(x=>x.id!==id);saveDB();renderAll()}
+function renderSales(){
+  const list=[...DB.sales].sort((a,b)=>a.datetime<b.datetime?1:-1).slice(0,30);
+  $('salesBody').innerHTML=list.length?list.map(s=>`<tr><td class="nowrap">${fmtDateShort(s.date)}<br><small>${esc((s.datetime||'').slice(11,16))}</small></td><td><b>${esc(s.customer)}</b></td><td>${s.items.map(i=>`${esc(i.name)} x${i.qty}`).join('<br>')}</td><td class="num"><b>${rp(s.total)}</b></td><td>${esc(s.payment)}</td><td class="no-print nowrap"><button class="btn btn-line btn-sm" onclick="showNotaSale('${s.id}')">🧾 Nota</button> <button class="btn btn-red btn-sm" onclick="delSale('${s.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">Belum ada penjualan minuman/snack.</div></td></tr>';
+}
+
+/* ================= NOTA ================= */
+function notaHead(){return `<div style="text-align:center;border-bottom:2px dashed #999;padding-bottom:10px;margin-bottom:12px"><div style="font-size:26px">⚽</div><h3 style="margin:2px 0">${esc(DB.settings.name)}</h3>${DB.settings.address?`<div style="font-size:12px;color:#555">${esc(DB.settings.address)}</div>`:''}</div>`}
+function showNotaBooking(id,baru){
+  const b=DB.bookings.find(x=>x.id===id);if(!b)return;const sisa=b.total-b.paid;
+  const html=`${notaHead()}<h3 style="text-align:center;margin:0 0 10px">NOTA BOOKING LAPANGAN</h3>
+  <div class="kv"><span>Penyewa</span><b>${esc(b.customer)}</b></div><div class="kv"><span>Tanggal sewa</span><b>${fmtDate(b.date)}</b></div>
+  <div class="kv"><span>Jam main</span><b>${b.start} – ${b.end} (${b.duration} jam)</b></div><div class="kv"><span>Lapangan</span><b>${esc(b.field)}</b></div>
+  <div class="kv"><span>Harga per jam</span><b>${rp(b.pricePerHour)}</b></div><div class="kv"><span>Total sewa</span><b>${rp(b.total)}</b></div>
+  <div class="kv"><span>Sudah dibayar</span><b>${rp(b.paid)}</b></div><div class="kv"><span>Sisa</span><b>${rp(sisa)}</b></div>
+  <div class="kv total"><span>STATUS</span><b>${esc(b.status).toUpperCase()}</b></div><p style="text-align:center;font-size:12px;color:#555">Terima kasih sudah main di ${esc(DB.settings.name)} 🙏</p>`;
+  $('notaContent').innerHTML=html;
+  $('notaWABtn').onclick=()=>{ if(b.phone)waKonfirmasi(id); else openWATo(DB.settings.ownerWA,`*NOTA BOOKING ${DB.settings.name}*\nPenyewa: ${b.customer}\n${fmtDate(b.date)} • ${b.start}–${b.end} • ${b.field}\nTotal ${rp(b.total)} • Dibayar ${rp(b.paid)} • Sisa ${rp(sisa)} • ${b.status}`)};
+  $('notaWABtn').textContent=b.phone?'📲 WA ke Penyewa':'📲 WA ke Owner';
+  $('notaPrintBtn').onclick=()=>printHTML(`Nota Booking — ${b.customer}`,html);
+  $('notaImgBtn').textContent=b.phone?'📷📲 WA Gambar ke Penyewa':'📷📲 WA Gambar Nota';
+  $('notaImgBtn').onclick=()=>openReceiptPreview(()=>specNotaBooking(b),`Nota_Booking_${b.customer.replace(/[^\w]+/g,'_')}.png`,`Nota Booking ${DB.settings.name} — ${b.customer}, ${fmtDate(b.date)} ${b.start}-${b.end}. Total ${rp(b.total)} (${b.status})`,b.phone||DB.settings.ownerWA);
+  $('notaModal').classList.add('show');
+}
+function showNotaSale(id,baru){
+  const s=DB.sales.find(x=>x.id===id);if(!s)return;
+  const html=`${notaHead()}<h3 style="text-align:center;margin:0 0 10px">NOTA PEMBELIAN</h3>
+  <div class="kv"><span>Pembeli</span><b>${esc(s.customer)}</b></div><div class="kv"><span>Tanggal</span><b>${fmtDate(s.date)} ${(s.datetime||'').slice(11,16)}</b></div>
+  ${s.items.map(i=>`<div class="kv"><span>${esc(i.name)}<br><small>${rp(i.price)} × ${i.qty}</small></span><b>${rp(i.price*i.qty)}</b></div>`).join('')}
+  <div class="kv total"><span>TOTAL (${esc(s.payment)})</span><b>${rp(s.total)}</b></div><p style="text-align:center;font-size:12px;color:#555">Terima kasih 🙏</p>`;
+  $('notaContent').innerHTML=html;$('notaWABtn').textContent='📲 WA ke Owner';
+  $('notaWABtn').onclick=()=>openWATo(DB.settings.ownerWA,`*PENJUALAN ${DB.settings.name}*\nPembeli: ${s.customer}\n${s.items.map(i=>`• ${i.name} x${i.qty} = ${rp(i.price*i.qty)}`).join('\n')}\n*TOTAL: ${rp(s.total)}* (${s.payment})\n${fmtDate(s.date)}`);
+  $('notaPrintBtn').onclick=()=>printHTML('Nota Pembelian',html);
+  $('notaImgBtn').textContent='📷📲 WA Gambar Nota';
+  $('notaImgBtn').onclick=()=>openReceiptPreview(()=>specNotaSale(s),`Nota_Pembelian_${s.date}.png`,`Nota Pembelian ${DB.settings.name} — ${s.customer}, total ${rp(s.total)} (${s.payment})`,DB.settings.ownerWA);
+  $('notaModal').classList.add('show');
+}
+function printHTML(title,inner){$('printArea').innerHTML=`<div class="p-head"><div style="font-size:30px">⚽</div><h1>${esc(DB.settings.name)}</h1>${DB.settings.address?`<div>${esc(DB.settings.address)}</div>`:''}<div style="font-weight:700;margin-top:4px">${esc(title)}</div></div>${inner}<p style="margin-top:16px;font-size:11px;color:#555;text-align:center">Dicetak ${new Date().toLocaleString('id-ID')} • ${esc(DB.settings.name)}</p>`;setTimeout(()=>{if(window.AndroidApp&&typeof AndroidApp.printPage==='function'){AndroidApp.printPage()}else{window.print()}},350)}
+function printDaftarMenu(){
+  const cats=[...new Set(DB.menus.map(m=>m.category))];
+  const inner=cats.map(c=>`<h3>${esc(c)}</h3><table>${DB.menus.filter(m=>m.category===c).map(m=>`<tr><td>${esc(m.name)}</td><td class="num"><b>${rp(m.price)}</b></td></tr>`).join('')}</table>`).join('')+`<h3>Harga Sewa Lapangan</h3><table><tr><td>☀️ Siang / Reguler</td><td class="num"><b>${rp(DB.settings.priceDay)} / jam</b></td></tr><tr><td>🌙 Malam / Prime Time</td><td class="num"><b>${rp(DB.settings.priceNight)} / jam</b></td></tr></table><p>Jam operasional: ${pad(DB.settings.openHour)}:00 – ${pad(DB.settings.closeHour%24)}:00</p>`;
+  printHTML('DAFTAR HARGA MENU & SEWA LAPANGAN',inner);
+}
+
+/* ================= PELANGGAN ================= */
+function customerAgg(bFilter,sFilter){
+  bFilter=bFilter||(()=>true);sFilter=sFilter||(()=>true);const map=new Map();
+  const get=n=>{const k=(n||'Umum').trim().toLowerCase();if(!map.has(k))map.set(k,{name:(n||'Umum').trim(),phone:'',count:0,hours:0,sewa:0,sewaPaid:0,jajan:0,last:''});return map.get(k)};
+  DB.bookings.filter(b=>b.status!=='Batal'&&bFilter(b)).forEach(b=>{const c=get(b.customer);c.count++;c.hours+=parseFloat(b.duration);c.sewa+=b.total;c.sewaPaid+=b.paid;if(b.phone)c.phone=b.phone;if(b.date>c.last)c.last=b.date});
+  DB.sales.filter(sFilter).forEach(s=>{const c=get(s.customer);c.jajan+=Number(s.total);if(s.date>c.last)c.last=s.date});
+  return [...map.values()].map(c=>({...c,totalAll:c.sewa+c.jajan})).sort((a,b)=>b.totalAll-a.totalAll);
+}
+let lastCustAgg=[];
+function renderPelanggan(){
+  const per=$('custPeriod').value,q=($('custSearch').value||'').toLowerCase(),t=todayStr();
+  const f=d=>per==='all'?true:per==='month'?d.startsWith(monthStr()):d.startsWith(String(new Date().getFullYear()));
+  lastCustAgg=customerAgg(b=>f(b.date),s=>f(s.date)).filter(c=>!q||c.name.toLowerCase().includes(q));
+  $('custBody').innerHTML=lastCustAgg.length?lastCustAgg.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esc(c.name)}</b>${c.sewa>c.sewaPaid?`<br><small style="color:var(--red)">belum lunas ${rp(c.sewa-c.sewaPaid)}</small>`:''}</td><td>${c.phone?esc(c.phone):'—'}</td><td class="num">${c.count}×</td><td class="num">${c.hours} jam</td><td class="num">${rp(c.sewa)}</td><td class="num">${rp(c.jajan)}</td><td class="num"><b>${rp(c.totalAll)}</b></td><td class="nowrap">${c.last?fmtDateShort(c.last):'—'}</td><td class="no-print nowrap"><button class="btn btn-line btn-sm" onclick="detailPelanggan('${esc(c.name.replace(/'/g,"\\'"))}')">Lihat Riwayat</button> ${c.phone?`<button class="btn btn-wa btn-sm" onclick="openWATo('${esc(c.phone)}','Halo *${esc(c.name)}* ⚽, salam dari *${esc(DB.settings.name)}*. ')">📲 WA</button>`:''}</td></tr>`).join(''):'<tr><td colspan="10"><div class="empty">Belum ada data pelanggan pada periode ini.</div></td></tr>';
+}
+function detailPelanggan(name){
+  const bks=DB.bookings.filter(b=>b.customer.trim().toLowerCase()===name.toLowerCase()&&b.status!=='Batal').sort((a,b)=>a.date<b.date?1:-1);
+  const sls=DB.sales.filter(s=>(s.customer||'').trim().toLowerCase()===name.toLowerCase()).sort((a,b)=>a.date<b.date?1:-1);
+  const html=`<h3>👤 ${esc(name)}</h3><div class="m-sub">Riwayat sewa lapangan & pembelian</div>
+  <h4>Sewa Lapangan (${bks.length}×)</h4>${bks.length?`<table><thead><tr><th>Tanggal</th><th>Jam</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>${bks.map(b=>`<tr><td>${fmtDateShort(b.date)}</td><td>${b.start}–${b.end}</td><td class="num">${rp(b.total)}</td><td>${statusBadge(b.status)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint-sm">Belum pernah sewa.</p>'}
+  <h4>Pembelian Minuman/Snack (${sls.length}×)</h4>${sls.length?`<table><thead><tr><th>Tanggal</th><th>Item</th><th class="num">Total</th></tr></thead><tbody>${sls.map(s=>`<tr><td>${fmtDateShort(s.date)}</td><td>${s.items.map(i=>`${esc(i.name)} x${i.qty}`).join(', ')}</td><td class="num">${rp(s.total)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint-sm">Belum pernah jajan tercatat atas nama ini.</p>'}
+  <div class="kv total"><span>TOTAL SEWA + JAJAN</span><b>${rp(bks.reduce((a,b)=>a+b.total,0)+sls.reduce((a,s)=>a+Number(s.total),0))}</b></div>`;
+  $('notaContent').innerHTML=html;$('notaWABtn').textContent='📲 WA ke Owner';
+  $('notaWABtn').onclick=()=>openWATo(DB.settings.ownerWA,`*RIWAYAT PELANGGAN ${DB.settings.name}*\nNama: ${name}\nSewa: ${bks.length}x (${rp(bks.reduce((a,b)=>a+b.total,0))})\nJajan: ${rp(sls.reduce((a,s)=>a+Number(s.total),0))}\n*Total: ${rp(bks.reduce((a,b)=>a+b.total,0)+sls.reduce((a,s)=>a+Number(s.total),0))}*`);
+  $('notaPrintBtn').onclick=()=>printHTML('Riwayat Pelanggan — '+name,html);
+  $('notaImgBtn').textContent='📷📲 WA Gambar Nota';
+  $('notaImgBtn').onclick=()=>openReceiptPreview(()=>specRiwayatPelanggan(name,bks,sls),`Riwayat_${name.replace(/[^\w]+/g,'_')}.png`,`Riwayat Pelanggan ${DB.settings.name} — ${name}: total sewa+jajan ${rp(bks.reduce((a,b)=>a+b.total,0)+sls.reduce((a,s)=>a+Number(s.total),0))}`,DB.settings.ownerWA);
+  $('notaModal').classList.add('show');
+}
+function printPelanggan(){const inner=`<table><thead><tr><th>#</th><th>Pelanggan</th><th class="num">Jml Main</th><th class="num">Jam</th><th class="num">Sewa</th><th class="num">Jajan</th><th class="num">TOTAL</th></tr></thead><tbody>${lastCustAgg.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}</td><td class="num">${c.count}</td><td class="num">${c.hours}</td><td class="num">${rp(c.sewa)}</td><td class="num">${rp(c.jajan)}</td><td class="num"><b>${rp(c.totalAll)}</b></td></tr>`).join('')}<tr><td colspan="6"><b>TOTAL SEMUA PELANGGAN</b></td><td class="num"><b>${rp(lastCustAgg.reduce((a,c)=>a+c.totalAll,0))}</b></td></tr></tbody></table>`;printHTML('LAPORAN PER PELANGGAN',inner)}
+function waPelanggan(){const top=lastCustAgg.slice(0,10);openWATo(DB.settings.ownerWA,`*LAPORAN PER PELANGGAN — ${DB.settings.name}*\nPeriode: ${$('custPeriod').selectedOptions[0].text}\n\n${top.map((c,i)=>`${i+1}. *${c.name}* — ${c.count}x main (${c.hours} jam)\n   Sewa ${rp(c.sewa)} + Jajan ${rp(c.jajan)} = *${rp(c.totalAll)}*`).join('\n')}\n\n*Total semua pelanggan: ${rp(lastCustAgg.reduce((a,c)=>a+c.totalAll,0))}*`)}
+
+/* ================= PENGELUARAN ================= */
+function simpanPengeluaran(ev){ev.preventDefault();const id=$('expId').value;const data={date:$('expDate').value,category:$('expCat').value,description:$('expDesc').value.trim(),amount:Number($('expAmount').value)||0};
+  if(id)Object.assign(DB.expenses.find(x=>x.id===id),data);else DB.expenses.push({id:uid(),...data});
+  saveDB();resetExpForm();renderAll();toast('✅ Pengeluaran tersimpan')}
+function resetExpForm(){$('expForm').reset();$('expId').value='';$('expDate').value=todayStr()}
+function editExp(id){const e=DB.expenses.find(x=>x.id===id);$('expId').value=e.id;$('expDate').value=e.date;$('expCat').value=e.category;$('expDesc').value=e.description;$('expAmount').value=e.amount;window.scrollTo({top:0,behavior:'smooth'})}
+function delExp(id){if(!confirm('Hapus pengeluaran ini?'))return;DB.expenses=DB.expenses.filter(x=>x.id!==id);saveDB();renderAll()}
+function renderPengeluaran(){const list=[...DB.expenses].sort((a,b)=>a.date<b.date?1:-1);
+  $('expBody').innerHTML=list.length?list.map(e=>`<tr><td class="nowrap">${fmtDateShort(e.date)}</td><td><span class="badge b-info">${esc(e.category)}</span></td><td>${esc(e.description)}</td><td class="num"><b>${rp(e.amount)}</b></td><td class="no-print nowrap"><button class="btn btn-line btn-sm" onclick="editExp('${e.id}')">✏️</button> <button class="btn btn-red btn-sm" onclick="delExp('${e.id}')">🗑️</button></td></tr>`).join('')+`<tr><td colspan="3"><b>TOTAL PENGELUARAN (semua)</b></td><td class="num"><b>${rp(list.reduce((a,e)=>a+Number(e.amount),0))}</b></td><td></td></tr>`:'<tr><td colspan="5"><div class="empty">Belum ada pengeluaran tercatat.</div></td></tr>'}
+
+/* ================= LAPORAN ================= */
+let lapMode='harian',currentReport={title:'',html:'',wa:'',csvRows:[]};
+document.querySelectorAll('#lapTabs button').forEach(b=>b.addEventListener('click',()=>{lapMode=b.dataset.lap;document.querySelectorAll('#lapTabs button').forEach(x=>x.classList.toggle('active',x===b));renderLaporan()}));
+function summaryCards(s,extra){return `<div class="grid g4" style="margin-bottom:14px">
+ <div class="card stat"><div class="label">Sewa Masuk (dibayar)</div><div class="value" style="font-size:20px">${rp(s.sewa)}</div></div>
+ <div class="card stat"><div class="label">Penjualan Minum/Snack</div><div class="value" style="font-size:20px">${rp(s.jualan)}</div></div>
+ <div class="card stat"><div class="label">Pengeluaran</div><div class="value" style="font-size:20px;color:var(--red)">${rp(s.expense)}</div></div>
+ <div class="card stat" style="background:#eefbf2"><div class="label">💰 KAS BERSIH</div><div class="value" style="font-size:20px;color:var(--green2)">${rp(s.income-s.expense)}</div><div class="hint">${extra||''}</div></div></div>`}
+function kasTable(entries,title){let saldo=0;return `<h3 style="margin:14px 0 8px">${title}</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Pelanggan/Kategori</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Saldo</th></tr></thead><tbody>${entries.map(e=>{saldo+=e.income-e.expense;return `<tr><td class="nowrap">${fmtDateShort(e.date)}</td><td>${esc(e.type)}</td><td>${esc(e.desc)}</td><td>${esc(e.customer)}</td><td class="num">${e.income?rp(e.income):'—'}</td><td class="num">${e.expense?rp(e.expense):'—'}</td><td class="num"><b>${rp(saldo)}</b></td></tr>`}).join('')||'<tr><td colspan="7"><div class="empty">Tidak ada transaksi pada periode ini.</div></td></tr>'}</tbody></table></div>`}
+function renderLaporan(){
+  $('lapDateWrap').style.display=lapMode==='harian'?'':'none';
+  $('lapMonthWrap').style.display=(lapMode==='bulanan'||lapMode==='kas')?'':'none';
+  $('lapYearWrap').style.display=lapMode==='tahunan'?'':'none';
+  const entries=kasEntries();const S=DB.settings.name;
+  if(lapMode==='harian'){
+    const d=$('lapDate').value||todayStr();const es=entries.filter(e=>e.date===d);const s=sumKas(es);
+    const bks=DB.bookings.filter(b=>b.date===d&&b.status!=='Batal').sort((a,b)=>a.start<b.start?-1:1);
+    let jamK=0,jamT=0;DB.settings.fields.forEach(f=>slotsFor(d,f).forEach(x=>x.booking?jamT++:jamK++));
+    const belum=bks.reduce((a,b)=>a+(b.total-b.paid),0);
+    const bkTable=`<h3 style="margin:14px 0 8px">⚽ Booking Tanggal Ini (${bks.length} tim • ${jamT} jam terisi • ${jamK} jam kosong)</h3>`+(bks.length?`<div class="table-wrap"><table><thead><tr><th>Jam Sewa s/d Berakhir</th><th>Penyewa</th><th>Lapangan</th><th class="num">Total</th><th class="num">Dibayar</th><th>Status</th></tr></thead><tbody>${bks.map(b=>`<tr><td class="nowrap"><b>${b.start} – ${b.end}</b> (${b.duration} jam)</td><td>${esc(b.customer)}</td><td>${esc(b.field)}</td><td class="num">${rp(b.total)}</td><td class="num">${rp(b.paid)}</td><td>${statusBadge(b.status)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">🟢 <b>Hari ini KOSONG — tidak ada penyewa lapangan.</b><br>Seluruh ${jamK} jam operasional belum terisi.</div>`);
+    const html=`<h3 style="margin-top:0">📅 Laporan Harian — ${fmtDate(d)}</h3>${summaryCards(s,belum>0?`Belum lunas hari ini: ${rp(belum)}`:'')}${bkTable}${kasTable(es,'🧾 Rincian Kas Hari Ini')}`;
+    currentReport={title:`LAPORAN HARIAN — ${fmtDate(d)}`,html,csvRows:es,wa:`*LAPORAN HARIAN — ${S}* ⚽\n📅 ${fmtDate(d)}\n━━━━━━━━━━━━━━\n🏟️ Sewa masuk (dibayar): *${rp(s.sewa)}*\n🥤 Penjualan minum/snack: *${rp(s.jualan)}*\n💸 Pengeluaran: *${rp(s.expense)}*\n💰 *KAS BERSIH: ${rp(s.income-s.expense)}*\n━━━━━━━━━━━━━━\n⚽ Booking: ${bks.length} tim (${jamT} jam terisi, ${jamK} jam kosong)${bks.length?'\n'+bks.map(b=>`• ${b.start}–${b.end} ${b.customer} (${b.field}) — ${rp(b.total)} [${b.status}]`).join('\n'):'\n🟢 Hari ini KOSONG, tidak ada penyewa.'}${belum>0?`\n⚠️ Belum lunas: ${rp(belum)}`:''}\n\nDikirim dari aplikasi pembukuan ${S}`};
+  }
+  else if(lapMode==='bulanan'){
+    const m=$('lapMonth').value||monthStr();const[y,mo]=m.split('-').map(Number);const namaBulan=new Date(y,mo-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const daysIn=new Date(y,mo,0).getDate();const rows=[];let tot={sewa:0,jualan:0,expense:0,income:0};let hariKosong=0;
+    for(let d=1;d<=daysIn;d++){const ds=`${y}-${pad(mo)}-${pad(d)}`;const s=sumKas(entries.filter(e=>e.date===ds));const nbk=DB.bookings.filter(b=>b.date===ds&&b.status!=='Batal').length;if(nbk===0)hariKosong++;
+      rows.push({ds,s,nbk});tot.sewa+=s.sewa;tot.jualan+=s.jualan;tot.expense+=s.expense;tot.income+=s.income;}
+    const html=`<h3 style="margin-top:0">🗓️ Laporan Bulanan — ${namaBulan}</h3>${summaryCards(tot,`${hariKosong} hari tanpa penyewa bulan ini`)}<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th class="num">Booking</th><th class="num">Sewa Masuk</th><th class="num">Penjualan</th><th class="num">Pengeluaran</th><th class="num">Kas Bersih</th><th>Keterangan</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="nowrap">${fmtDateShort(r.ds)}</td><td class="num">${r.nbk}</td><td class="num">${r.s.sewa?rp(r.s.sewa):'—'}</td><td class="num">${r.s.jualan?rp(r.s.jualan):'—'}</td><td class="num">${r.s.expense?rp(r.s.expense):'—'}</td><td class="num"><b>${rp(r.s.income-r.s.expense)}</b></td><td>${r.nbk===0?'<span class="badge b-kosong">KOSONG — tidak ada penyewa</span>':''}</td></tr>`).join('')}<tr style="background:#eefbf2"><td><b>TOTAL ${esc(namaBulan.toUpperCase())}</b></td><td class="num"><b>${rows.reduce((a,r)=>a+r.nbk,0)}</b></td><td class="num"><b>${rp(tot.sewa)}</b></td><td class="num"><b>${rp(tot.jualan)}</b></td><td class="num"><b>${rp(tot.expense)}</b></td><td class="num"><b>${rp(tot.income-tot.expense)}</b></td><td></td></tr></tbody></table></div>`;
+    currentReport={title:`LAPORAN BULANAN — ${namaBulan}`,html,csvRows:rows.map(r=>({date:r.ds,type:'Rekap Harian',desc:r.nbk===0?'KOSONG tidak ada penyewa':r.nbk+' booking',customer:'',income:r.s.income,expense:r.s.expense})),wa:`*LAPORAN BULANAN — ${S}* ⚽\n🗓️ ${namaBulan}\n━━━━━━━━━━━━━━\n🏟️ Total sewa masuk: *${rp(tot.sewa)}*\n🥤 Total penjualan: *${rp(tot.jualan)}*\n💸 Total pengeluaran: *${rp(tot.expense)}*\n💰 *KAS BERSIH BULAN INI: ${rp(tot.income-tot.expense)}*\n━━━━━━━━━━━━━━\n⚽ Total booking: ${rows.reduce((a,r)=>a+r.nbk,0)} tim\n🟢 Hari tanpa penyewa: ${hariKosong} hari\n\nRincian per hari terlampir pada print-out laporan.\nDikirim dari aplikasi pembukuan ${S}`};
+  }
+  else if(lapMode==='tahunan'){
+    const y=Number($('lapYear').value)||new Date().getFullYear();let tot={sewa:0,jualan:0,expense:0,income:0};const rows=[];
+    for(let mo=1;mo<=12;mo++){const key=`${y}-${pad(mo)}`;const s=sumKas(entries.filter(e=>e.date.startsWith(key)));const nbk=DB.bookings.filter(b=>b.date.startsWith(key)&&b.status!=='Batal').length;rows.push({mo,s,nbk});tot.sewa+=s.sewa;tot.jualan+=s.jualan;tot.expense+=s.expense;tot.income+=s.income;}
+    const html=`<h3 style="margin-top:0">📆 Laporan Tahunan — ${y}</h3>${summaryCards(tot)}<div class="table-wrap"><table><thead><tr><th>Bulan</th><th class="num">Booking</th><th class="num">Sewa Masuk</th><th class="num">Penjualan</th><th class="num">Pengeluaran</th><th class="num">Kas Bersih</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${new Date(y,r.mo-1,1).toLocaleDateString('id-ID',{month:'long'})}</b></td><td class="num">${r.nbk}</td><td class="num">${r.s.sewa?rp(r.s.sewa):'—'}</td><td class="num">${r.s.jualan?rp(r.s.jualan):'—'}</td><td class="num">${r.s.expense?rp(r.s.expense):'—'}</td><td class="num"><b>${rp(r.s.income-r.s.expense)}</b></td></tr>`).join('')}<tr style="background:#eefbf2"><td><b>TOTAL TAHUN ${y}</b></td><td class="num"><b>${rows.reduce((a,r)=>a+r.nbk,0)}</b></td><td class="num"><b>${rp(tot.sewa)}</b></td><td class="num"><b>${rp(tot.jualan)}</b></td><td class="num"><b>${rp(tot.expense)}</b></td><td class="num"><b>${rp(tot.income-tot.expense)}</b></td></tr></tbody></table></div>`;
+    currentReport={title:`LAPORAN TAHUNAN — ${y}`,html,csvRows:rows.map(r=>({date:`${y}-${pad(r.mo)}`,type:'Rekap Bulanan',desc:r.nbk+' booking',customer:'',income:r.s.income,expense:r.s.expense})),wa:`*LAPORAN TAHUNAN — ${S}* ⚽\n📆 Tahun ${y}\n━━━━━━━━━━━━━━\n🏟️ Total sewa masuk: *${rp(tot.sewa)}*\n🥤 Total penjualan: *${rp(tot.jualan)}*\n💸 Total pengeluaran: *${rp(tot.expense)}*\n💰 *KAS BERSIH TAHUN INI: ${rp(tot.income-tot.expense)}*\n━━━━━━━━━━━━━━\n${rows.filter(r=>r.s.income||r.s.expense).map(r=>`• ${new Date(y,r.mo-1,1).toLocaleDateString('id-ID',{month:'long'})}: ${rp(r.s.income-r.s.expense)} (${r.nbk} booking)`).join('\n')||'Belum ada transaksi tahun ini.'}\n\nDikirim dari aplikasi pembukuan ${S}`};
+  }
+  else{
+    const m=$('lapMonth').value||monthStr();const es=entries.filter(e=>e.date.startsWith(m));const s=sumKas(es);
+    const namaBulan=new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const html=`<h3 style="margin-top:0">📖 Buku Kas Gabungan — ${namaBulan}</h3>${summaryCards(s)}${kasTable(es,'Semua Transaksi (Sewa + Penjualan − Pengeluaran)')}`;
+    currentReport={title:`BUKU KAS — ${namaBulan}`,html,csvRows:es,wa:`*BUKU KAS ${namaBulan.toUpperCase()} — ${S}* ⚽\n━━━━━━━━━━━━━━\n🟢 Kas masuk: *${rp(s.income)}* (sewa ${rp(s.sewa)} + jualan ${rp(s.jualan)})\n🔴 Kas keluar: *${rp(s.expense)}*\n💰 *SALDO BERSIH: ${rp(s.income-s.expense)}*\n━━━━━━━━━━━━━━\nJumlah transaksi: ${es.length}\nRincian lengkap ada pada print-out / file Excel laporan.\nDikirim dari aplikasi pembukuan ${S}`};
+  }
+  $('lapResult').innerHTML=currentReport.html;
+}
+function printCurrentReport(){printHTML(currentReport.title,currentReport.html)}
+function waCurrentReport(){if(!DB.settings.ownerWA){if(!confirm('No. WA Owner belum diisi di Pengaturan. Tetap lanjutkan? Anda bisa memilih kontak owner secara manual di WhatsApp.')){goPage('pengaturan');return}} openWATo(DB.settings.ownerWA,currentReport.wa)}
+function quickWAHarian(){lapMode='harian';$('lapDate').value=todayStr();document.querySelectorAll('#lapTabs button').forEach(x=>x.classList.toggle('active',x.dataset.lap==='harian'));renderLaporan();waCurrentReport()}
+function download(name,content,type){if(window.AndroidApp&&typeof AndroidApp.saveTextFile==='function'){try{AndroidApp.saveTextFile(name,String(content));return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function csvCurrentReport(){const rows=[['Tanggal','Jenis','Keterangan','Pelanggan','Masuk','Keluar'],...currentReport.csvRows.map(e=>[e.date,e.type,e.desc,e.customer,e.income||'',e.expense||''])];download(currentReport.title.replace(/[^\w]+/g,'_')+'.csv','\ufeff'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv;charset=utf-8');toast('⬇️ File CSV diunduh — bisa dibuka di Excel')}
+
+/* ================= PENGATURAN & DATA ================= */
+function renderSettings(){const S=DB.settings;$('setName').value=S.name;$('setOwner').value=S.ownerName||'';$('setOwnerWA').value=S.ownerWA||'';$('setAddress').value=S.address||'';$('setPriceDay').value=S.priceDay;$('setPriceNight').value=S.priceNight;$('setOpen').value=S.openHour;$('setClose').value=S.closeHour;$('setFields').value=S.fields.join(', ');$('sideName').textContent=S.name;document.title=S.name+' — Pembukuan & Booking Lapangan'}
+function simpanPengaturan(ev){ev.preventDefault();const S=DB.settings;S.name=$('setName').value.trim()||'YONA FUTSAL';S.ownerName=$('setOwner').value.trim();S.ownerWA=$('setOwnerWA').value.trim();S.address=$('setAddress').value.trim();S.priceDay=Number($('setPriceDay').value)||50000;S.priceNight=Number($('setPriceNight').value)||80000;S.openHour=Math.max(0,Math.min(23,Number($('setOpen').value)||8));S.closeHour=Math.max(S.openHour+1,Math.min(24,Number($('setClose').value)||24));const f=$('setFields').value.split(',').map(x=>x.trim()).filter(Boolean);S.fields=f.length?f:['Lapangan 1'];saveDB();renderAll();toast('✅ Pengaturan disimpan')}
+function exportJSON(){download('Backup_YONA_FUTSAL_'+todayStr()+'.json',JSON.stringify(DB,null,2),'application/json');toast('⬇️ Backup diunduh. Simpan file ini baik-baik!')}
+function importJSON(ev){const file=ev.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.bookings))throw 0;if(!confirm('Import backup ini? Data saat ini akan DIGANTI dengan isi file backup.'))return;DB=d;saveDB();initInputs();renderAll();toast('✅ Data berhasil di-import')}catch(e){alert('File tidak valid / bukan file backup YONA FUTSAL.')}};r.readAsText(file);ev.target.value=''}
+function exportAllCSV(){
+  const rows=[['=== BOOKING ==='],['Tanggal','Jam Mulai','Jam Berakhir','Durasi','Penyewa','No WA','Lapangan','Harga/Jam','Total','Dibayar','Status','Catatan'],...DB.bookings.map(b=>[b.date,b.start,b.end,b.duration,b.customer,b.phone,b.field,b.pricePerHour,b.total,b.paid,b.status,b.notes]),[],['=== PENJUALAN ==='],['Tanggal','Pembeli','Item','Total','Pembayaran'],...DB.sales.map(s=>[s.date,s.customer,s.items.map(i=>i.name+' x'+i.qty).join(', '),s.total,s.payment]),[],['=== PENGELUARAN ==='],['Tanggal','Kategori','Keterangan','Jumlah'],...DB.expenses.map(e=>[e.date,e.category,e.description,e.amount])];
+  download('Pembukuan_YONA_FUTSAL_'+todayStr()+'.csv','\ufeff'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv;charset=utf-8');toast('⬇️ File Excel (CSV) diunduh');
+}
+
+/* ================= GAMBAR NOTA POS (KIRIM WA GAMBAR) =================
+   Membuat gambar PNG menyerupai struk fisik printer thermal POS,
+   lalu dibagikan ke WhatsApp (di Android lewat jembatan aplikasi,
+   di browser lewat Web Share / unduhan PNG). */
+const R_TXT=(text,o={})=>({t:'txt',text:String(text??''),align:o.align||'left',bold:!!o.bold,size:o.size||27,before:o.before||0,after:o.after||0});
+const R_ROW=(left,right,o={})=>({t:'row',left:String(left??''),right:String(right??''),bold:!!o.bold,size:o.size||27,before:o.before||0,after:o.after||0});
+const R_SEP=(style='dash')=>({t:'sep',style});
+const R_SP=(h=12)=>({t:'sp',h});
+const R_HEAD=t=>R_TXT(t,{align:'center',bold:true,size:28,before:14,after:6});
+function cutTxt(s,max){s=String(s??'');return s.length>max?s.slice(0,max-1)+'…':s}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function receiptFont(size,bold){return `${bold?'bold ':''}${Math.round(size)}px "Courier New",Courier,monospace`}
+function wrapMeasure(ctx,text,maxW){
+  const out=[];String(text).split('\n').forEach(par=>{
+    if(!par){out.push('');return}
+    let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{
+      const test=line?line+' '+w:w;
+      if(ctx.measureText(test).width<=maxW||!line){line=test}
+      else{out.push(line);line=w;
+        while(ctx.measureText(line).width>maxW&&line.length>1){let cut=line;while(ctx.measureText(cut).width>maxW&&cut.length>1)cut=cut.slice(0,-1);out.push(cut);line=line.slice(cut.length)}}
+    });if(line)out.push(line);});
+  return out.length?out:[''];
+}
+function renderReceiptCanvas(spec,paperMm,style){
+  const paperW=paperMm==='58'?560:760, scale=paperW/760, fisik=style!=='bersih';
+  const outer=fisik?46:0, padX=Math.round(46*scale), contentW=paperW-padX*2;
+  const mc=document.createElement('canvas').getContext('2d');
+  // --- susun semua baris (header + isi + footer) ---
+  const S=DB.settings, now=new Date();
+  const items=[];
+  items.push({t:'ball'});
+  items.push(R_TXT(S.name,{align:'center',bold:true,size:44,after:2}));
+  if(S.address)items.push(R_TXT(S.address,{align:'center',size:22}));
+  if(S.ownerWA)items.push(R_TXT('WA: '+S.ownerWA,{align:'center',size:22}));
+  items.push(R_SEP('double'));
+  items.push(R_TXT(spec.title,{align:'center',bold:true,size:33,before:6}));
+  if(spec.sub)items.push(R_TXT(spec.sub,{align:'center',size:25}));
+  items.push(R_TXT(`Dicetak: ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())} • Kasir: Admin`,{align:'center',size:21,after:2}));
+  items.push(R_SEP('dash'));
+  (spec.ops||[]).forEach(o=>items.push(o));
+  items.push(R_SEP('dash'));
+  (spec.footer||['TERIMA KASIH','Salam olahraga! ⚽']).forEach((f,i)=>items.push(R_TXT(f,{align:'center',bold:i===0,size:i===0?29:23,before:i===0?8:0})));
+  items.push(R_TXT('*** '+S.name+' ***',{align:'center',size:21,before:6}));
+  items.push({t:'barcode',code:spec.code||'YONA-FUTSAL'});
+  // --- layout / ukur tinggi ---
+  const laid=[];let contentH=0;
+  items.forEach(it=>{
+    let h=0,lines=null,leftLines=null,rightLines=null;
+    if(it.t==='ball'){h=Math.round(98*scale)}
+    else if(it.t==='sep'){h=Math.round(20*scale)}
+    else if(it.t==='sp'){h=Math.round(it.h*scale)}
+    else if(it.t==='barcode'){h=Math.round(118*scale)}
+    else if(it.t==='txt'){mc.font=receiptFont(it.size*scale,it.bold);lines=wrapMeasure(mc,it.text,contentW);h=lines.length*it.size*scale*1.32+(it.before+it.after)*scale}
+    else if(it.t==='row'){mc.font=receiptFont(it.size*scale,it.bold);const rw=Math.min(mc.measureText(it.right).width+10,contentW*0.46);rightLines=wrapMeasure(mc,it.right,rw);leftLines=wrapMeasure(mc,it.left,Math.max(contentW-rw-14,contentW*0.4));h=Math.max(leftLines.length,rightLines.length)*it.size*scale*1.32+(it.before+it.after)*scale;it._rw=rw}
+    laid.push({it,h,lines,leftLines,rightLines});contentH+=h;
+  });
+  const padTop=Math.round(38*scale),padBot=Math.round(30*scale);
+  const paperH=Math.round(padTop+contentH+padBot);
+  const W=paperW+outer*2,H=paperH+outer*2;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  // --- latar seperti foto struk di atas meja ---
+  if(fisik){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#31473a');g.addColorStop(.55,'#1c2b22');g.addColorStop(1,'#101a13');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.05;ctx.fillStyle='#fff';for(let i=0;i<40;i++){ctx.fillRect(0,i*(H/40),W,1)}ctx.globalAlpha=1;}
+  else{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H)}
+  // --- bentuk kertas bergerigi (sobekan thermal) ---
+  const x0=outer,x1=outer+paperW,yt=outer,yb=outer+paperH,toothW=14,toothH=fisik?9:7;
+  const paperPath=()=>{ctx.beginPath();ctx.moveTo(x0,yt+toothH);let up=false;for(let x=x0;x<x1;x+=toothW){ctx.lineTo(Math.min(x+toothW/2,x1),up?yt+toothH:yt);ctx.lineTo(Math.min(x+toothW,x1),yt+toothH);up=!up}ctx.lineTo(x1,yb-toothH);up=false;for(let x=x1;x>x0;x-=toothW){ctx.lineTo(Math.max(x-toothW/2,x0),up?yb-toothH:yb);ctx.lineTo(Math.max(x-toothW,x0),yb-toothH);up=!up}ctx.closePath()};
+  if(fisik){ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=28;ctx.shadowOffsetY=12;ctx.shadowOffsetX=4;paperPath();ctx.fillStyle='#fffdf4';ctx.fill();ctx.restore()}
+  else{paperPath();ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle='#d8d8d8';ctx.stroke()}
+  // tekstur kertas thermal
+  ctx.save();paperPath();ctx.clip();
+  if(fisik){let seed=hashStr(spec.code||spec.title);const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+    ctx.fillStyle='rgba(120,110,80,.05)';for(let i=0;i<900;i++){ctx.fillRect(x0+rnd()*paperW,yt+rnd()*paperH,1.6,1.6)}
+    ctx.fillStyle='rgba(0,0,0,.035)';for(let y=yt+240;y<yb;y+=260){ctx.fillRect(x0,y,paperW,3)}
+    const side=ctx.createLinearGradient(x0,0,x1,0);side.addColorStop(0,'rgba(0,0,0,.06)');side.addColorStop(.12,'rgba(0,0,0,0)');side.addColorStop(.88,'rgba(0,0,0,0)');side.addColorStop(1,'rgba(0,0,0,.08)');ctx.fillStyle=side;ctx.fillRect(x0,yt,paperW,paperH);}
+  // --- gambar isi ---
+  ctx.fillStyle='#141414';ctx.strokeStyle='#141414';ctx.textBaseline='top';
+  let cy=yt+padTop;const cx=x0+padX,cxR=x0+paperW-padX,cxC=x0+paperW/2;
+  laid.forEach(({it,h,lines,leftLines,rightLines})=>{
+    const yTop=cy;cy+=h;
+    if(it.t==='ball'){const r=40*scale,by=yTop+48*scale;ctx.save();ctx.lineWidth=Math.max(3,4*scale);ctx.beginPath();ctx.arc(cxC,by,r,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();
+      ctx.fillStyle='#141414';ctx.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5,px=cxC+Math.cos(a)*r*.42,py=by+Math.sin(a)*r*.42;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();
+      ctx.lineWidth=Math.max(2,3*scale);for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;ctx.beginPath();ctx.moveTo(cxC+Math.cos(a)*r*.42,by+Math.sin(a)*r*.42);ctx.lineTo(cxC+Math.cos(a)*r,by+Math.sin(a)*r);ctx.stroke()}ctx.restore();ctx.fillStyle='#141414'}
+    else if(it.t==='sep'){const y=yTop+h/2;ctx.save();ctx.lineWidth=Math.max(1.4,2*scale);
+      if(it.style==='double'){ctx.setLineDash([]);[-4*scale,4*scale].forEach(dy=>{ctx.beginPath();ctx.moveTo(cx,y+dy);ctx.lineTo(cxR,y+dy);ctx.stroke()})}
+      else if(it.style==='solid'){ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(cx,y);ctx.lineTo(cxR,y);ctx.stroke()}
+      else{ctx.setLineDash([9*scale,7*scale]);ctx.beginPath();ctx.moveTo(cx,y);ctx.lineTo(cxR,y);ctx.stroke()}ctx.restore()}
+    else if(it.t==='txt'){ctx.font=receiptFont(it.size*scale,it.bold);const lh=it.size*scale*1.32;let y=yTop+it.before*scale;
+      lines.forEach(ln=>{ctx.textAlign=it.align==='center'?'center':it.align==='right'?'right':'left';ctx.fillText(ln,it.align==='center'?cxC:it.align==='right'?cxR:cx,y);y+=lh})}
+    else if(it.t==='row'){ctx.font=receiptFont(it.size*scale,it.bold);const lh=it.size*scale*1.32;let y=yTop+it.before*scale;
+      ctx.textAlign='left';leftLines.forEach(ln=>{ctx.fillText(ln,cx,y);y+=lh});y=yTop+it.before*scale;ctx.textAlign='right';rightLines.forEach(ln=>{ctx.fillText(ln,cxR,y);y+=lh})}
+    else if(it.t==='barcode'){const bw=contentW*.74,bx=cxC-bw/2,by=yTop+10*scale,bh=64*scale;let seed=hashStr(it.code);const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+      ctx.fillStyle='#111';let x=bx;while(x<bx+bw-8){const w=(rnd()<.3?5:rnd()<.6?3:2)*scale+1;if(rnd()>.32)ctx.fillRect(x,by,w,bh);x+=w+(1+rnd()*3)*scale}
+      ctx.font=receiptFont(21*scale,false);ctx.textAlign='center';ctx.fillText(it.code,cxC,by+bh+8*scale);ctx.fillStyle='#141414'}
+  });
+  ctx.restore();
+  return cv;
+}
+/* ----- Spesifikasi struk: Nota ----- */
+function specNotaSale(s){
+  const ops=[R_ROW('No. Nota','#'+String(s.id).slice(-6).toUpperCase()),R_ROW('Tanggal',fmtDateShort(s.date)+' '+(s.datetime||'').slice(11,16)),R_ROW('Pembeli',cutTxt(s.customer,26)),R_SEP()];
+  s.items.forEach(i=>{ops.push(R_TXT(i.name,{size:27}));ops.push(R_ROW(`   ${i.qty} x ${rp(i.price)}`,rp(i.price*i.qty),{size:26}))});
+  ops.push(R_SEP(),R_ROW('Subtotal',rp(s.total)),R_ROW('Pembayaran',s.payment),R_SEP('double'),R_ROW('TOTAL',rp(s.total),{bold:true,size:36}),R_SEP(),R_TXT('*** LUNAS ***',{align:'center',bold:true,size:29,before:6}));
+  return {title:'NOTA PEMBELIAN',sub:'Minuman • Snack • Makanan',ops,code:'YF-JUAL-'+s.date.replace(/-/g,'')+'-'+String(s.id).slice(-4).toUpperCase(),footer:['TERIMA KASIH','Sudah jajan di '+DB.settings.name]};
+}
+function specNotaBooking(b){
+  const sisa=b.total-b.paid;
+  const ops=[R_ROW('No. Booking','#'+String(b.id).slice(-6).toUpperCase()),R_ROW('Penyewa',cutTxt(b.customer,26))];
+  if(b.phone)ops.push(R_ROW('No. WA',b.phone));
+  ops.push(R_SEP(),R_ROW('Tgl Sewa',fmtDateShort(b.date)),R_ROW('Hari',new Date(b.date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'})),R_ROW('Jam Main',`${b.start} - ${b.end}`),R_ROW('Durasi',b.duration+' jam'),R_ROW('Lapangan',b.field),R_ROW('Harga/Jam',rp(b.pricePerHour)));
+  if(b.notes)ops.push(R_TXT('Catatan: '+b.notes,{size:23,before:4}));
+  ops.push(R_SEP(),R_ROW(`${rp(b.pricePerHour)} x ${b.duration} jam`,rp(b.total)),R_SEP('double'),R_ROW('TOTAL SEWA',rp(b.total),{bold:true,size:34}),R_ROW('Dibayar',rp(b.paid),{size:28}));
+  if(sisa>0)ops.push(R_ROW('SISA BAYAR',rp(sisa),{bold:true,size:30}));
+  ops.push(R_SEP(),R_TXT('*** '+String(b.status).toUpperCase()+' ***',{align:'center',bold:true,size:32,before:6}));
+  if(sisa>0&&b.status!=='Batal')ops.push(R_TXT('Mohon sisa pembayaran\ndilunasi saat datang main',{align:'center',size:23}));
+  if(b.status==='Lunas')ops.push(R_TXT('Sampai jumpa di lapangan!\nDatang 10 menit lebih awal ya',{align:'center',size:23}));
+  return {title:'NOTA BOOKING LAPANGAN',sub:fmtDate(b.date),ops,code:'YF-BK-'+b.date.replace(/-/g,'')+'-'+String(b.id).slice(-4).toUpperCase(),footer:['TERIMA KASIH','Sudah booking di '+DB.settings.name]};
+}
+function specRiwayatPelanggan(name,bks,sls){
+  const tSewa=bks.reduce((a,b)=>a+b.total,0),tJajan=sls.reduce((a,s)=>a+Number(s.total),0);
+  const ops=[R_ROW('Pelanggan',cutTxt(name,26)),R_ROW('Jumlah Main',bks.length+' kali'),R_SEP(),R_HEAD('SEWA LAPANGAN')];
+  if(bks.length){bks.slice(0,18).forEach(b=>ops.push(R_ROW(`${fmtDateShort(b.date)} ${b.start}`,rp(b.total),{size:24})));if(bks.length>18)ops.push(R_TXT(`…dan ${bks.length-18} sewa lainnya`,{align:'center',size:22}))}
+  else ops.push(R_TXT('(belum pernah sewa)',{align:'center',size:23}));
+  ops.push(R_ROW('Total Sewa',rp(tSewa),{bold:true}),R_SEP(),R_HEAD('PEMBELIAN MINUM/SNACK'));
+  if(sls.length){sls.slice(0,12).forEach(s=>ops.push(R_ROW(fmtDateShort(s.date),rp(s.total),{size:24})));if(sls.length>12)ops.push(R_TXT(`…dan ${sls.length-12} pembelian lainnya`,{align:'center',size:22}))}
+  else ops.push(R_TXT('(belum pernah tercatat)',{align:'center',size:23}));
+  ops.push(R_ROW('Total Jajan',rp(tJajan),{bold:true}),R_SEP('double'),R_ROW('TOTAL SEMUA',rp(tSewa+tJajan),{bold:true,size:34}));
+  return {title:'RIWAYAT PELANGGAN',sub:name,ops,code:'YF-PLG-'+hashStr(name).toString(16).toUpperCase().slice(0,6),footer:['TERIMA KASIH','Pelanggan setia '+DB.settings.name]};
+}
+function specPelangganAgg(){
+  const period=$('custPeriod').selectedOptions[0].text;
+  const ops=[R_ROW('Periode',period),R_ROW('Jumlah Pelanggan',lastCustAgg.length+' tim/orang'),R_SEP(),R_HEAD('DAFTAR PELANGGAN')];
+  lastCustAgg.slice(0,25).forEach((c,i)=>{ops.push(R_ROW(`${i+1}. ${cutTxt(c.name,22)}`,rp(c.totalAll),{bold:true,size:25}));ops.push(R_TXT(`   ${c.count}x main (${c.hours} jam) • Sewa ${rp(c.sewa)} • Jajan ${rp(c.jajan)}`,{size:21}))});
+  if(lastCustAgg.length>25)ops.push(R_TXT(`…dan ${lastCustAgg.length-25} pelanggan lainnya`,{align:'center',size:22}));
+  if(!lastCustAgg.length)ops.push(R_TXT('(tidak ada data pelanggan)',{align:'center',size:23}));
+  ops.push(R_SEP('double'),R_ROW('TOTAL SEMUA',rp(lastCustAgg.reduce((a,c)=>a+c.totalAll,0)),{bold:true,size:33}));
+  return {title:'LAPORAN PER PELANGGAN',sub:period,ops,code:'YF-LAP-PLG-'+todayStr().replace(/-/g,''),footer:['*** LAPORAN UNTUK OWNER ***','Dibuat otomatis oleh aplikasi '+DB.settings.name]};
+}
+/* ----- Spesifikasi struk: Laporan Kas ----- */
+function specLaporan(){
+  const entries=kasEntries(),foot=['*** LAPORAN UNTUK OWNER ***','Dibuat otomatis oleh aplikasi '+DB.settings.name];
+  const ringkasan=s=>[R_HEAD('RINGKASAN KAS'),R_ROW('Sewa Masuk (dibayar)',rp(s.sewa)),R_ROW('Penjualan Minum/Snack',rp(s.jualan)),R_ROW('TOTAL MASUK',rp(s.income),{bold:true}),R_ROW('Pengeluaran','- '+rp(s.expense)),R_SEP('double'),R_ROW('KAS BERSIH',rp(s.income-s.expense),{bold:true,size:37})];
+  if(lapMode==='harian'){
+    const d=$('lapDate').value||todayStr(),es=entries.filter(e=>e.date===d),s=sumKas(es);
+    const bks=DB.bookings.filter(b=>b.date===d&&b.status!=='Batal').sort((a,b)=>a.start<b.start?-1:1);
+    let jamK=0,jamT=0;DB.settings.fields.forEach(f=>slotsFor(d,f).forEach(x=>x.booking?jamT++:jamK++));
+    const belum=bks.reduce((a,b)=>a+(b.total-b.paid),0);
+    const ops=[R_ROW('Tanggal',fmtDateShort(d)),R_ROW('Hari',new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'})),...ringkasan(s)];
+    if(belum>0)ops.push(R_ROW('* Belum Lunas',rp(belum),{bold:true,size:25}));
+    ops.push(R_SEP(),R_HEAD(`BOOKING HARI INI (${bks.length} TIM)`),R_ROW('Jam Terisi',jamT+' jam'),R_ROW('Jam Kosong',jamK+' jam'));
+    if(bks.length){ops.push(R_SP(6));bks.forEach(b=>{ops.push(R_TXT(`${b.start}-${b.end} ${b.customer}`,{bold:true,size:25}));ops.push(R_ROW(`   ${b.field} • ${b.status}`,rp(b.total),{size:24}))})}
+    else ops.push(R_TXT('*** TIDAK ADA PENYEWA ***',{align:'center',bold:true,size:27,before:8}),R_TXT('Seluruh jam hari ini masih KOSONG',{align:'center',size:23}));
+    ops.push(R_SEP(),R_HEAD('RINCIAN KAS HARI INI'));
+    if(es.length){es.slice(0,40).forEach(e=>{ops.push(R_TXT(`${e.type} — ${cutTxt(e.customer,24)}`,{bold:true,size:23}));ops.push(R_ROW('   '+cutTxt(e.desc,44),(e.expense?'- ':'+ ')+rp(e.expense||e.income),{size:23}))});if(es.length>40)ops.push(R_TXT(`…dan ${es.length-40} transaksi lainnya\n(lihat print/Excel untuk lengkapnya)`,{align:'center',size:21}))}
+    else ops.push(R_TXT('(tidak ada transaksi kas)',{align:'center',size:23}));
+    ops.push(R_SEP('double'),R_ROW('KAS BERSIH HARI INI',rp(s.income-s.expense),{bold:true,size:31}));
+    return {title:'LAPORAN KAS HARIAN',sub:fmtDate(d),ops,code:'YF-LH-'+d.replace(/-/g,''),footer:foot};
+  }
+  if(lapMode==='bulanan'){
+    const m=$('lapMonth').value||monthStr(),[y,mo]=m.split('-').map(Number),namaBulan=new Date(y,mo-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const daysIn=new Date(y,mo,0).getDate();let tot={sewa:0,jualan:0,expense:0,income:0},hariKosong=0,totBk=0;const rows=[];
+    for(let dd=1;dd<=daysIn;dd++){const ds=`${y}-${pad(mo)}-${pad(dd)}`,s=sumKas(entries.filter(e=>e.date===ds)),nbk=DB.bookings.filter(b=>b.date===ds&&b.status!=='Batal').length;if(!nbk)hariKosong++;totBk+=nbk;rows.push({ds,s,nbk});tot.sewa+=s.sewa;tot.jualan+=s.jualan;tot.expense+=s.expense;tot.income+=s.income}
+    const ops=[...ringkasan(tot),R_ROW('Total Booking',totBk+' tim'),R_ROW('Hari Tanpa Penyewa',hariKosong+' hari'),R_SEP(),R_HEAD('RINCIAN PER TANGGAL')];
+    rows.forEach(r=>ops.push(R_ROW(`${pad(Number(r.ds.slice(8)))} ${new Date(r.ds+'T00:00:00').toLocaleDateString('id-ID',{month:'short'})} • ${r.nbk?r.nbk+' booking':'KOSONG'}`,rp(r.s.income-r.s.expense),{size:23})));
+    ops.push(R_SEP('double'),R_ROW('KAS BERSIH BULAN INI',rp(tot.income-tot.expense),{bold:true,size:30}));
+    return {title:'LAPORAN KAS BULANAN',sub:namaBulan,ops,code:'YF-LB-'+m.replace('-',''),footer:foot};
+  }
+  if(lapMode==='tahunan'){
+    const y=Number($('lapYear').value)||new Date().getFullYear();let tot={sewa:0,jualan:0,expense:0,income:0},totBk=0;const rows=[];
+    for(let mo=1;mo<=12;mo++){const key=`${y}-${pad(mo)}`,s=sumKas(entries.filter(e=>e.date.startsWith(key))),nbk=DB.bookings.filter(b=>b.date.startsWith(key)&&b.status!=='Batal').length;rows.push({mo,s,nbk});totBk+=nbk;tot.sewa+=s.sewa;tot.jualan+=s.jualan;tot.expense+=s.expense;tot.income+=s.income}
+    const ops=[...ringkasan(tot),R_ROW('Total Booking',totBk+' tim'),R_SEP(),R_HEAD('RINCIAN PER BULAN')];
+    rows.forEach(r=>ops.push(R_ROW(`${new Date(y,r.mo-1,1).toLocaleDateString('id-ID',{month:'long'})} (${r.nbk})`,rp(r.s.income-r.s.expense),{size:24})));
+    ops.push(R_SEP('double'),R_ROW('KAS BERSIH 1 TAHUN',rp(tot.income-tot.expense),{bold:true,size:30}));
+    return {title:'LAPORAN KAS TAHUNAN',sub:'Tahun '+y,ops,code:'YF-LT-'+y,footer:foot};
+  }
+  const m=$('lapMonth').value||monthStr(),es=entries.filter(e=>e.date.startsWith(m)),s=sumKas(es);
+  const namaBulan=new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  const ops=[...ringkasan(s),R_SEP(),R_HEAD('SEMUA TRANSAKSI')];
+  let saldo=0;es.slice(0,50).forEach(e=>{saldo+=e.income-e.expense;ops.push(R_TXT(`${fmtDateShort(e.date)} • ${e.type}`,{bold:true,size:22}));ops.push(R_ROW('   '+cutTxt(e.customer+' — '+e.desc,42),(e.expense?'- ':'+ ')+rp(e.expense||e.income),{size:22}))});
+  if(es.length>50)ops.push(R_TXT(`…dan ${es.length-50} transaksi lainnya\n(lihat print/Excel untuk lengkapnya)`,{align:'center',size:21}));
+  if(!es.length)ops.push(R_TXT('(tidak ada transaksi)',{align:'center',size:23}));
+  ops.push(R_SEP('double'),R_ROW('SALDO BERSIH BULAN INI',rp(s.income-s.expense),{bold:true,size:29}));
+  return {title:'BUKU KAS GABUNGAN',sub:namaBulan,ops,code:'YF-KAS-'+m.replace('-',''),footer:foot};
+}
+/* ----- Preview & kirim ----- */
+let currentReceipt={builder:null,filename:'YONA_FUTSAL.png',caption:'',phone:'',canvas:null};
+function openReceiptPreview(builder,filename,caption,phone){
+  currentReceipt={builder,filename:filename||'YONA_FUTSAL.png',caption:caption||'',phone:phone||'',canvas:null};
+  $('receiptWABtn').onclick=shareCurrentReceipt;$('receiptSaveBtn').onclick=saveCurrentReceipt;
+  regenReceiptPreview();$('imageModal').classList.add('show');
+}
+function regenReceiptPreview(){
+  if(!currentReceipt.builder)return;
+  try{const cv=renderReceiptCanvas(currentReceipt.builder(),$('paperSize').value,$('paperStyle').value);currentReceipt.canvas=cv;$('receiptImg').src=cv.toDataURL('image/png')}
+  catch(e){toast('⚠️ Gagal membuat gambar: '+e.message)}
+}
+function saveBlobPNG(blob,filename){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function saveCurrentReceipt(){
+  const cv=currentReceipt.canvas;if(!cv)return;
+  if(window.AndroidApp&&typeof AndroidApp.saveImageBase64==='function'){AndroidApp.saveImageBase64(currentReceipt.filename,cv.toDataURL('image/png').split(',')[1]);toast('💾 Menyimpan gambar ke galeri/Download…');return}
+  cv.toBlob(b=>{if(b){saveBlobPNG(b,currentReceipt.filename);toast('⬇️ Gambar PNG tersimpan: '+currentReceipt.filename)}});
+}
+function shareCurrentReceipt(){
+  const cv=currentReceipt.canvas;if(!cv)return;
+  const caption=currentReceipt.caption||('Nota '+DB.settings.name);
+  if(window.AndroidApp&&typeof AndroidApp.shareImageBase64==='function'){
+    toast('📲 Membuka WhatsApp… pilih kontak lalu kirim');
+    AndroidApp.shareImageBase64(currentReceipt.filename,cv.toDataURL('image/png').split(',')[1],caption,currentReceipt.phone||'');return;
+  }
+  cv.toBlob(async blob=>{
+    if(!blob)return;
+    const file=new File([blob],currentReceipt.filename,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:DB.settings.name,text:caption});return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    saveBlobPNG(blob,currentReceipt.filename);
+    toast('⬇️ Gambar terunduh. WhatsApp dibuka — lampirkan gambarnya dari galeri/unduhan ya');
+    setTimeout(()=>openWATo(currentReceipt.phone,caption+'\n\n📷 Gambar nota/laporan terlampir pada pesan berikut (file: '+currentReceipt.filename+')'),900);
+  });
+}
+function waGambarCurrentReport(){
+  renderLaporan();
+  const nama='Laporan_'+currentReport.title.replace(/[^\w]+/g,'_')+'.png';
+  openReceiptPreview(()=>specLaporan(),nama,currentReport.wa,DB.settings.ownerWA);
+}
+function quickWAGambarHarian(){
+  lapMode='harian';$('lapDate').value=todayStr();document.querySelectorAll('#lapTabs button').forEach(x=>x.classList.toggle('active',x.dataset.lap==='harian'));waGambarCurrentReport();
+}
+function waGambarPelanggan(){
+  openReceiptPreview(()=>specPelangganAgg(),'Laporan_Per_Pelanggan_'+todayStr()+'.png',`*LAPORAN PER PELANGGAN — ${DB.settings.name}*\nPeriode: ${$('custPeriod').selectedOptions[0].text}\nTotal semua pelanggan: *${rp(lastCustAgg.reduce((a,c)=>a+c.totalAll,0))}*`,DB.settings.ownerWA);
+}
+
+/* ================= INIT ================= */
+function initInputs(){
+  const t=todayStr();$('jadwalDate').value=t;$('kalMonth').value=monthStr();$('lapDate').value=t;$('lapMonth').value=monthStr();$('lapYear').value=new Date().getFullYear();
+  $('expDate').value=t;$('cartDate').value=t+'T'+pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+  $('bkFrom').value=addDays(t,-7);$('bkTo').value=addDays(t,14);
+}
+function renderAll(){renderSettings();fillFieldSelects();renderDashboard();renderJadwal();renderBookings();renderKasirMenus();renderCart();renderSales();renderMenus();renderPelanggan();renderPengeluaran();renderLaporan()}
+loadDB();
+$('todayLabel').textContent='⚽ '+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' • Harga sewa: Siang '+rp(DB.settings.priceDay)+'/jam • Malam '+rp(DB.settings.priceNight)+'/jam';
+initInputs();renderAll();
+document.querySelectorAll('.modal-wrap').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+
+/* PWA service worker — YONA FUTSAL web app */
+window.addEventListener('load',()=>{
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(err=>{
+      console.warn('Service worker tidak aktif:',err);
+    });
+  }
+});
+</script>
+</body>
+</html>
